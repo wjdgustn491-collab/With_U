@@ -9,14 +9,16 @@ module.exports=async function handler(req,res){
   if(!url||!serviceKey)return res.status(503).json({error:'장치 위치 조회 서버가 아직 연결되지 않았습니다.'});
   try{const parsed=new URL(url);if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.search||parsed.hash||parsed.pathname!=='/')throw Error('invalid URL');}
   catch{return res.status(503).json({error:'서버 연결 설정이 올바르지 않습니다.'});}
-  try{A.originCheck(req);await A.admin(req);}catch(e){return A.finishError(res,e);}
+  let user,own;try{A.originCheck(req);user=await A.session(req);own=new Set(await A.devices(user));}catch(e){return A.finishError(res,e);}
   const device=req.query?.device;
   const listing=req.method==='GET'&&req.query?.list==='1';
   if(!listing&&(typeof device!=='string'||!allowed.has(device)||!/^[A-Za-z0-9_-]{1,64}$/.test(device)))return res.status(400).json({error:'등록되지 않은 장치입니다.'});
+  if(!listing&&!own.has(device))return res.status(403).json({error:'이 계정에 연결되지 않은 장치입니다.'});
   if(req.method==='PUT'&&!validPosition(req.body))return res.status(400).json({error:'위도·경도를 숫자로 입력하세요.'});
   try{
     const endpoint=new URL('/rest/v1/device_locations',url);
-    const registered=[...allowed].filter(id=>/^[A-Za-z0-9_-]{1,64}$/.test(id));
+    const registered=[...allowed].filter(id=>/^[A-Za-z0-9_-]{1,64}$/.test(id)&&own.has(id));
+    if(listing&&!registered.length)return res.status(200).json({devices:[]});
     endpoint.searchParams.set('device_id',listing?'in.('+registered.join(',')+')':'eq.'+device);
     if(req.method==='GET'){
       endpoint.searchParams.set('select','device_id,latitude,longitude,source,accuracy_m,updated_at');

@@ -24,13 +24,13 @@ function fillSelectors(){
   $('soil-device').replaceChildren(option('','선택 안 함 · 예시 환경'),...store.devices.map(d=>option(d.id,d.id)));$('soil-device').value=store.selectedDevice;
 }
 function headerAccount(){
- const user=WithUAuth.user,label=user?.role==='admin'?'관리자':user?.role==='company'?activeCompanyName:'';
+ const user=WithUAuth.user,label=user?.role==='admin'?'운영자':['company','landowner'].includes(user?.role)?activeCompanyName:'';
  $('header-account').textContent=label;$('header-account').title=label;$('header-account').hidden=!label;document.querySelector('.site-header').classList.toggle('account-present',!!label);
 }
 function profile(){$('account-info').textContent=company()?company().name+' · '+company().boundary:'';if(company()&&WithUAuth.user?.role==='company')activeCompanyName=company().name;headerAccount();}
 function navigate(page,{scroll=true}={}){
-  const isCompany=WithUAuth.user?.role==='company';
-  page=isCompany?(['dashboard','credits','reports','data'].includes(page)?page:'dashboard'):'home';
+  const role=WithUAuth.user?.role,isCompany=role==='company';
+  page=isCompany?(['dashboard','credits','reports','data'].includes(page)?page:'dashboard'):role==='landowner'?'landowner':'home';
   document.querySelectorAll('.page').forEach(el=>{el.hidden=el.id!==page;el.classList.toggle('active',el.id===page);});
   document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
   $('site-header').classList.remove('menu-open');document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');$('workspace-message').textContent='';$('workspace-message').classList.remove('error');$('toast').classList.remove('show');if(scroll)$(page).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
@@ -88,15 +88,33 @@ function reportContext(){
   const w=company();return {name:actual()?w?.name||'기업 미등록':'예시 기업',boundary:actual()?w?.boundary||'미입력':'예시 사업장',start:store.start,end:store.end,device:actual()?store.selectedDevice:'미선택',mode:actual()?'실제 입력 데이터 · 미검증':'예시 데이터 · 실제 성과 아님',summary:summary(),sensor:actual()?reading:null,createdAt:null,data:actual()?w:null};
 }
 function reportHTML(d){
-  const h=escapeHTML,s=d.summary,rows=s.rows.map(r=>`<tr><td>${h(r.date)}</td><td>Scope ${h(r.scope)}</td><td>${h(r.source)}</td><td>${format(r.amount)}</td><td>${h(r.evidence)}</td></tr>`).join('');
-  return `<div class="paper-top"><div><span class="eyebrow">ENVIRONMENT REPORT</span><h1>${h(d.name)} 환경 성과 요약</h1><p>${h(d.start)} ~ ${h(d.end)}</p></div><span class="report-stamp">${h(d.mode)}</span></div>
-    <h2>보고 범위와 출처</h2><p>사업장·보고 경계: ${h(d.boundary)}<br>측정 장치: ${h(d.device)}<br>기업 배출량: 사용자 입력 자료 및 활동량 산정값<br>수목: 실제 현장 조사 입력을 통한 저장량 변화 추정${d.createdAt?'<br>저장본 생성: '+h(new Date(d.createdAt).toLocaleString('ko-KR')):''}</p>
-    <h2>탄소 성과 구분 (직접 배출 · 상쇄 · 추정 흡수)</h2><div class="report-data"><div><span>① 직접 배출 · 기간 입력 합계</span><b>${format(s.emission)} tCO₂e</b></div><div><span>② 크레딧 상쇄 · 기간 소각 등록</span><b>${format(s.retired)} tCO₂e</b></div><div><span>③ 수목 흡수 추정치 · 연평균 저장량 변화</span><b>${format(s.tree?.annual)} tCO₂/년</b></div><div><span>참고 · 보고 종료일 보유 크레딧</span><b>${format(s.holding)} tCO₂e</b></div></div><p class="report-note">②상쇄와 ③추정 흡수량은 ①배출량에서 빼지 않습니다. 상쇄는 배출 감축이 아니며, ③은 산림청 인증을 받지 않은 추정치입니다.${s.tree?.basis?` 수목 계수: 국가고유계수 ${s.tree.basis.national}개 그룹 · 공통 근사값 ${s.tree.basis.generic}개 그룹.`:''}</p>
-    <h2>배출 범위별 입력 현황</h2><p>Scope 1: ${format(s.scopes[1])} tCO₂e<br>Scope 2: ${format(s.scopes[2])} tCO₂e<br>Scope 3: ${format(s.scopes[3])} tCO₂e<br>기간 내 배출 기록: ${s.count}건. 미입력은 0 배출을 의미하지 않습니다.</p>
-    <h2>수목 산정 자료</h2><p>${s.tree?`현재 저장량: ${format(s.tree.stock)} tCO₂<br>조사 기간: ${h(s.tree.dates.join(' ~ '))}<br>위 연평균 변화는 조사 기간의 추정값이며 보고 기간의 확정 흡수량이 아닙니다.`:'이 장치의 적용 가능한 실제 수목 조사 자료가 없습니다.'} 토양·녹지 면적 보정식은 적용하지 않았습니다.</p>
-    <h2>장치 최신 환경 관측</h2><p>${d.sensor?`${h(new Date(d.sensor.timestamp).toLocaleString('ko-KR'))} · ${h(d.sensor.device_id)}<br>토양 온도: ${format(d.sensor.soil_temperature)} °C · 수분: ${format(d.sensor.soil_moisture)} %<br>EC: ${format(d.sensor.soil_ec)} · pH: ${format(d.sensor.soil_ph)}`:'실제 장치 측정값은 이 보고서에 포함되지 않았습니다.'} 이 관측값은 기간 배출량 집계와 별도입니다.</p>
-    <h2>배출 자료와 근거</h2>${rows?`<div class="business-table"><table><thead><tr><th>귀속일</th><th>범위</th><th>배출원</th><th>tCO₂e</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>실제 배출 상세 자료 없음.</p>'}
-    <div class="report-disclosure">${h(d.mode)}. 입력 자료의 완전성·배출계수·근거 검토가 필요합니다. 수목 추정량, 실제 배출량 및 크레딧은 별도 항목입니다. 자동 크레딧 발행 또는 인증 보고서를 의미하지 않습니다.</div>`;
+  const h=escapeHTML,s=d.summary,pct=v=>s.emission&&v!=null?` (${(v/s.emission*100).toLocaleString('ko-KR',{maximumFractionDigits:1})}%)`:'';
+  const rows=s.rows.map(r=>`<tr><td>${h(r.date)}</td><td>Scope ${h(r.scope)}</td><td>${h(r.source)}</td><td class="num">${format(r.amount)}</td><td>${h(r.evidence)}</td></tr>`).join('');
+  const basis=s.tree?.basis?`국가고유계수 ${s.tree.basis.national}개 · 공통 근사값 ${s.tree.basis.generic}개 수종 그룹`:'계수 정보 없음';
+  return `<div class="paper-top"><div><span class="eyebrow">SUSTAINABILITY REPORT</span><h1>${h(d.name)} 탄소 관리 보고서</h1><p class="report-meta">보고 기간 ${h(d.start)} ~ ${h(d.end)} · 보고 경계 ${h(d.boundary)} · 측정 장치 ${h(d.device)}${d.createdAt?' · 작성 '+h(new Date(d.createdAt).toLocaleDateString('ko-KR')):''}</p></div><span class="report-stamp">${h(d.mode)}</span></div>
+    <h2>1. 핵심 요약</h2>
+    <div class="report-kpis">
+      <div class="kpi main"><span>직접 배출량</span><b>${format(s.emission)}<small> tCO₂e</small></b><em>기업 입력 자료 합계 · ${s.count}건</em></div>
+      <div class="kpi"><span>크레딧 상쇄</span><b>${format(s.retired)}<small> tCO₂e</small></b><em>기간 내 소각 등록 · 감축 아님</em></div>
+      <div class="kpi"><span>사업장 녹지 흡수 (추정)</span><b>${format(s.tree?.annual)}<small> tCO₂/년</small></b><em>현장 조사 기반 · 인증값 아님</em></div>
+    </div>
+    <p class="report-note">세 수치는 서로 더하거나 빼지 않습니다. 상쇄량과 추정 흡수량은 배출량에서 차감한 순배출량으로 표기하지 않습니다.</p>
+    <h2>2. 배출 현황</h2>
+    <table class="report-table"><thead><tr><th>구분</th><th class="num">배출량 (tCO₂e)</th></tr></thead><tbody>
+      <tr><td>Scope 1 · 직접 배출 (연료 연소 등)</td><td class="num">${format(s.scopes[1])}${pct(s.scopes[1])}</td></tr>
+      <tr><td>Scope 2 · 간접 배출 (구매 전력·열)</td><td class="num">${format(s.scopes[2])}${pct(s.scopes[2])}</td></tr>
+      <tr><td>Scope 3 · 기타 간접 배출</td><td class="num">${format(s.scopes[3])}${pct(s.scopes[3])}</td></tr>
+      <tr class="total"><td>합계</td><td class="num">${format(s.emission)}</td></tr></tbody></table>
+    <p class="report-small">'미입력'은 0 배출이 아니라 자료가 등록되지 않았다는 뜻입니다.</p>
+    <h2>3. 탄소 크레딧</h2>
+    <table class="report-table"><thead><tr><th>상태</th><th class="num">수량 (tCO₂e)</th><th>비고</th></tr></thead><tbody>
+      <tr><td>소각 등록 (기간 내)</td><td class="num">${format(s.retired)}</td><td>상쇄에 사용 · 등록부 소각 증빙 확인 필요</td></tr>
+      <tr><td>보유 (${h(d.end)} 기준)</td><td class="num">${format(s.holding)}</td><td>사용 전 잔여</td></tr>
+      <tr><td>이전 (기간 내)</td><td class="num">${format(s.transferred)}</td><td>다른 주체로 이전</td></tr></tbody></table>
+    <h2>4. 사업장 녹지</h2>
+    <p>${s.tree?`현재 수목 저장량 <b>${format(s.tree.stock)} tCO₂</b> · 연평균 변화 <b>${format(s.tree.annual)} tCO₂/년</b><br>조사 기간 ${h(s.tree.dates.join(' ~ '))} · 적용 계수: ${h(basis)}`:'선택 장치에 등록된 현장 수목 조사 자료가 없습니다.'}${d.sensor?`<br>최근 토양 관측 (${h(new Date(d.sensor.timestamp).toLocaleDateString('ko-KR'))}): 온도 ${format(d.sensor.soil_temperature)} °C · 수분 ${format(d.sensor.soil_moisture)} %`:''}</p>
+    <h2>부록. 배출 자료 근거</h2>${rows?`<table class="report-table appendix"><thead><tr><th>귀속일</th><th>범위</th><th>배출원</th><th class="num">tCO₂e</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="report-small">등록된 배출 상세 자료가 없습니다.</p>'}
+    <div class="report-disclosure">${h(d.mode)} · 이 보고서는 기업이 입력한 자료와 현장 조사 추정치를 정리한 내부 관리용 자료이며, 제3자 검증이나 산림청 인증을 받은 결과가 아닙니다. 외부 공개 전 배출계수·근거자료·크레딧 소각 증빙을 확인하세요.</div>`;
 }
 function renderReport(){try{const d=reportContext();$('report-paper').innerHTML=reportHTML(d);$('save-report').disabled=!actual()||!company()||!!viewedReport;}catch(e){$('report-paper').textContent=e.message;$('save-report').disabled=true;}}
 function renderHistory(){
@@ -115,7 +133,7 @@ function reportCSV(d){
   if(d.sensor)for(const [key,unit] of [['soil_temperature','°C'],['soil_moisture','%'],['soil_ec','µS/cm'],['soil_ph','pH']])rows.push(['장치 관측',d.sensor.timestamp,key,d.sensor[key],unit,d.sensor.device_id]);
   return B.csv(rows);
 }
-function downloadReport(type){handle(()=>{const d=reportContext(),prefix=`Forest-in_${d.start}_${d.end}_${d.mode.includes('예시')?'sample':'data'}`;if(type==='csv')downloadBlob(reportCSV(d),prefix+'.csv','text/csv;charset=utf-8');else downloadBlob(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{font-family:Arial,'Malgun Gothic',sans-serif;line-height:1.7}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:8px}.report-data{margin:20px 0}</style></head><body>${reportHTML(d)}</body></html>`,prefix+'.doc','application/msword');message('현재 보고서에 표시된 자료를 내려받았습니다.');})();}
+function downloadReport(type){handle(()=>{const d=reportContext(),prefix=`Forest-in_${d.start}_${d.end}_${d.mode.includes('예시')?'sample':'data'}`;if(type==='csv')downloadBlob(reportCSV(d),prefix+'.csv','text/csv;charset=utf-8');else downloadBlob(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{font-family:Arial,'Malgun Gothic',sans-serif;line-height:1.7;color:#223;max-width:820px;margin:auto}h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin-top:22px;border-left:4px solid #2b7d78;padding-left:8px}.eyebrow{font-size:10px;color:#2b7d78;letter-spacing:.1em}.report-stamp{font-size:10px;color:#397561}.report-meta,.report-small,.report-note{font-size:11px;color:#556}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px 8px;font-size:12px;text-align:left}.num{text-align:right}.report-kpis{width:100%}.kpi{display:inline-block;width:31%;vertical-align:top;margin-right:1%;padding:10px;border:1px solid #cfe0d8;background:#f0f6f3}.kpi span,.kpi em{display:block;font-size:10px;font-style:normal;color:#556}.kpi b{font-size:18px}.report-disclosure{margin-top:20px;padding:10px;background:#f8f5eb;font-size:10px}</style></head><body>${reportHTML(d)}</body></html>`,prefix+'.doc','application/msword');message('현재 보고서에 표시된 자료를 내려받았습니다.');})();}
 function printReport(){navigate('reports');setTimeout(()=>window.print(),180);}
 function formObject(form){return Object.fromEntries(new FormData(form));}
 function toggleEmissionFields(){const activity=$('emission-method').value==='activity';$('activity-fields').hidden=!activity;$('activity-fields').disabled=!activity;$('direct-fields').hidden=activity;$('emission-form').elements.amount.disabled=activity;for(const key of ['quantity','unit','factor','factorSource'])$('emission-form').elements[key].required=activity;previewEmission();}
@@ -168,9 +186,9 @@ let authEpoch=0,activeAccount=null;
 function emptyStore(){return {version:1,companies:[],selectedCompany:'',selectedDevice:'',devices:[],start:now.slice(0,4)+'-01-01',end:now,revisions:{}};}
 function accountView(user){
  headerAccount();
- const isCompany=user?.role==='company';$('company-content').hidden=!isCompany;document.querySelector('.workspace-bar').hidden=!isCompany;$('auth-required').hidden=isCompany;
- $('workspace-nav').hidden=!isCompany;$('report-export').hidden=!isCompany;document.querySelector('.menu-toggle').hidden=!isCompany;$('account-login').hidden=!!user;$('account-logout').hidden=!isCompany;
- document.querySelector('.account-footer').hidden=!user;$('session-label').textContent=user?user.username+' · '+(isCompany?'기업 계정':'관리자'):'';
+ const role=user?.role,isCompany=role==='company',member=isCompany||role==='landowner';$('company-content').hidden=!isCompany;document.querySelector('.workspace-bar').hidden=!isCompany;$('auth-required').hidden=isCompany;
+ $('workspace-nav').hidden=!member;for(const el of document.querySelectorAll('#workspace-nav [data-role]'))el.hidden=!(el.dataset.role===role||(el.dataset.role==='member'&&member));$('report-export').hidden=!isCompany;document.querySelector('.menu-toggle').hidden=!member;$('account-login').hidden=!!user;$('account-logout').hidden=!member;
+ document.querySelector('.account-footer').hidden=!user;$('session-label').textContent=user?user.username+' · '+(isCompany?'기업 계정':role==='landowner'?'지주 계정':'운영자'):'';
 }
 async function initializeAccount(){
  const epoch=++authEpoch,oldAccount=activeAccount,previousPage=document.querySelector('.page.active')?.id||'home';if(oldAccount!==WithUAuth.user?.id||WithUAuth.user?.role!=='company')activeCompanyName='';reading=null;sensorEpoch++;viewedReport=null;store=emptyStore();storedRaw=null;storageBlocked=false;accountView(WithUAuth.user);navigate(previousPage,{scroll:false});$('company-content').hidden=true;profile();render();
@@ -179,6 +197,7 @@ async function initializeAccount(){
   activeAccount=user?.id||null;STORE='withu-company-'+(activeAccount||'guest');storedRaw=sessionStorage.getItem(STORE);
   const isCompany=user?.role==='company';activeCompanyName=isCompany?result.profile?.name||activeCompanyName:'';accountView(user);if(user?.role==='admin'){location.href='admin.html';return;}
   navigate(previousPage==='home'?location.hash.slice(1):previousPage,{scroll:false});
+  if(user?.role==='landowner'){activeCompanyName=result.profile?.name||'';headerAccount();render();await window.LandownerView?.load();return;}
   if(!isCompany){profile();render();return;}
   const [workspace,links]=await Promise.all([api('/api/company-workspace'),api('/api/company-devices')]);if(epoch!==authEpoch||WithUAuth.user?.id!==user.id)return;
   const w=B.workspace(workspace.document);store={...emptyStore(),companies:[w],selectedCompany:w.id,devices:links.devices.map(d=>({id:B.device(d.id)})),selectedDevice:links.devices[0]?.id||'',revisions:{[w.id]:workspace.revision}};
