@@ -56,22 +56,29 @@
     <p id="workspace-message" class="workspace-notice" role="status" aria-live="polite"></p>
     <section class="page active" id="home" aria-labelledby="home-title">
       <section class="activity-intro landing-hero">
-        <span class="eyebrow">Forest-in · CARBON WORKSPACE</span>
-        <h1 id="home-title">공장 안 녹지를 데이터로,<br>기업의 환경 성과를 증빙으로.</h1>
-        <p>Forest-in은 기업의 배출 자료와 사업장 녹지의 수목 조사, 현장 센서 정보를 한곳에서 관리하는 플랫폼입니다. 흩어진 환경 기록을 연결해 지속가능경영 보고에 필요한 자료를 차근차근 쌓아갑니다.</p>
-        <button class="landing-start" type="button" onclick="WithUAuth.open()">우리 기업의 탄소 관리 시작하기 →</button>
+        <span class="eyebrow">Forest-in · 녹지와 산업을 잇다</span>
+        <h1 id="home-title">지역의 녹지는 데이터로,<br>기업의 환경 성과는 증빙으로.</h1>
+        <p>Forest-in은 녹지를 가진 지주와 탄소 관리가 필요한 기업을 연결합니다. 지주는 내 녹지의 상태와 생태 기록을 확인하고, 기업은 배출 자료와 연계 녹지의 기록을 탄소경영 보고서로 정리합니다.</p>
+        <div class="landing-starts"><button class="landing-start" type="button" onclick="WithUAuth.openSignup('company')">기업으로 시작하기 →</button><button class="landing-start secondary" type="button" onclick="WithUAuth.openSignup('landowner')">지주로 시작하기 →</button><button class="landing-login" type="button" onclick="WithUAuth.open()">이미 계정이 있어요 · 로그인</button></div>
+      </section>
+      <section class="landing-roles" aria-labelledby="roles-title">
+        <div class="section-head"><div><span class="eyebrow">WHO USES FOREST-IN</span><h2 id="roles-title">기업과 지주, 함께 쓰는 공간</h2><p>같은 장치로 연결된 기업과 지주가 각자 필요한 화면을 봅니다.</p></div></div>
+        <div class="role-cards">
+          <article class="role-card company"><span class="role-tag">기업</span><h3>탄소 자료를 모으고 보고서로</h3><ul><li>배출량·크레딧 기록 관리</li><li>연계 녹지의 흡수 추정과 현장 기록 확인</li><li>질문에 답하면 탄소경영 보고서 자동 작성</li></ul></article>
+          <article class="role-card landowner"><span class="role-tag">지주</span><h3>내 녹지를 기록하고 기업과 연결</h3><ul><li>토양 상태와 동물 감지 기록 확인</li><li>내 녹지와 연결된 기업 확인</li><li>현장 관리에서 장치 위치·수목 조사 등록</li></ul></article>
+        </div>
       </section>
       <section class="landing-overview" aria-labelledby="platform-title">
         <div class="section-head"><div><span class="eyebrow">OUR PLATFORM</span><h2 id="platform-title">환경 데이터를 모으고, 성과를 기록하는 공간</h2><p>배출 기록부터 현장 정보와 보고서까지, 기업의 탄소 관리 흐름을 함께합니다.</p></div></div>
         <div class="landing-features">
           <article><span class="landing-number">01</span><h3>기업 탄소 데이터 관리</h3><p>직접 산정한 배출량 또는 활동량과 배출계수를 등록하고, 보고 기간별 배출 현황과 근거자료를 관리합니다.</p><span class="landing-detail">배출 기록 · 기간별 대시보드</span></article>
           <article><span class="landing-number">02</span><h3>사업장 환경과 녹지 기록</h3><p>기업에 연결된 장치의 센서 정보를 확인하고, 현장 관리에서 등록한 수목 조사로 연평균 탄소 저장량 변화를 살펴봅니다.</p><span class="landing-detail">현장 센서 · 수목 조사 자료</span></article>
-          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소 크레딧의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 탄소경영 보고서로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
+          <article><span class="landing-number">03</span><h3>크레딧과 보고서 관리</h3><p>탄소 크레딧의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 탄소경영 보고서로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
         </div>
       </section>
       <section class="landing-workflow" aria-labelledby="workflow-title">
-        <span class="eyebrow">GET STARTED</span><h2 id="workflow-title">우리 기업의 기록부터 시작하세요.</h2>
-        <ol><li><strong>계정 만들기</strong><p>기업은 사업장·보고 경계를, 지주는 녹지 위치를 등록합니다.</p></li><li><strong>자료 입력하고 관리하기</strong><p>배출·크레딧 자료를 입력하고 연결된 현장 정보를 확인합니다.</p></li><li><strong>리포트로 정리하기</strong><p>보고 기간을 선택해 자료를 정리하고 보고서를 저장·내보냅니다.</p></li></ol>
+        <span class="eyebrow">GET STARTED</span><h2 id="workflow-title">기록부터 차근차근 시작하세요.</h2>
+        <ol><li><strong>계정 만들기</strong><p>기업은 사업장·보고 경계를, 지주는 녹지 위치를 등록합니다.</p></li><li><strong>자료 입력하고 관리하기</strong><p>배출·크레딧 자료를 입력하고 연결된 현장 정보를 확인합니다.</p></li><li><strong>보고서로 정리하기</strong><p>보고 기간을 선택해 자료를 정리하고 보고서를 저장·내보냅니다.</p></li></ol>
       </section>
     </section>
     <section class="page" id="dashboard" aria-labelledby="dashboard-title" hidden>
@@ -166,7 +173,7 @@
     </section>
     <section class="page" id="data" aria-labelledby="data-title" hidden>
     <section class="workspace-bar" aria-label="기업과 데이터 선택">
-      <label>기업<select id="company-select" disabled><option value="">로그인한 기업</option></select></label>
+      
       <label>측정 장치<select id="workspace-device"><option value="">선택 안 함 · 예시 데이터</option></select></label>
       <label>보고 시작일<input id="period-start" type="date" required></label>
       <label>보고 종료일<input id="period-end" type="date" required></label>
@@ -190,10 +197,11 @@
         <form id="credit-form" class="business-form"><label>기록일<input name="date" type="date" required></label><label>구분<select name="action"><option value="purchase">입고</option><option value="retire">소각</option><option value="transfer">이전</option></select></label><label>등록부·발행기관<input name="registry" maxlength="120" required></label><label>동일 크레딧의 일련번호<input name="serial" maxlength="160" required></label><label>수량 (tCO₂e)<input name="quantity" type="number" min="0.000001" max="1000000000" step="any" required></label><label>근거자료 참조<input name="evidence" maxlength="500" placeholder="거래·소각 증빙 번호 또는 자료명" required></label><div class="workspace-wide workspace-actions"><button class="primary" type="submit">크레딧 기록 저장</button><button type="button" id="reset-credit">입력 초기화</button></div></form><div id="credit-records" class="business-table"></div>
       </section>
       <section class="business-panel"><h2>등록된 수목 조사 자료</h2><p>이 기업에 연결된 장치에 등록된 현장 조사 자료입니다. 수목 입력과 장치 위치 설정은 상단의 현장 관리에서 진행합니다.</p><div id="survey-records" class="business-table"></div></section>
-      <section class="business-panel"><h2>자료 백업</h2><p>현재 기업의 입력 기록과 저장한 보고서를 JSON 파일로 보관·복원합니다. 회원 비밀번호는 저장 파일에 포함되지 않습니다.</p><div class="workspace-actions"><button type="button" id="backup-company">기업 자료 내려받기</button><label class="row-action">기업 자료 파일 가져오기<input id="restore-company" type="file" accept="application/json,.json"></label></div></section>
+      <section class="business-panel" hidden><h2>자료 백업</h2><p>현재 기업의 입력 기록과 저장한 보고서를 JSON 파일로 보관·복원합니다. 회원 비밀번호는 저장 파일에 포함되지 않습니다.</p><div class="workspace-actions"><button type="button" id="backup-company">기업 자료 내려받기</button><label class="row-action">기업 자료 파일 가져오기<input id="restore-company" type="file" accept="application/json,.json"></label></div></section>
     </div></section>
   </main>
-<footer class="account-footer" hidden><span id="session-label"></span></footer>
+<footer class="account-footer" hidden><span id="session-label"></span><button type="button" class="footer-link" onclick="WithUAuth.openPassword()">비밀번호 변경</button></footer>
+<footer class="site-footer"><span>Forest-in · Team WEIST</span><a href="privacy.html">개인정보 처리방침</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 </body>

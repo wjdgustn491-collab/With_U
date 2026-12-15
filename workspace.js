@@ -19,7 +19,7 @@ function requireCompany(){if(WithUAuth.user?.role!=='company')throw Error('기�
 function commit(w,extra={}){const validated=B.workspace(w);if(validated.id!==WithUAuth.user?.company_id)throw Error('로그인한 기업의 자료만 저장할 수 있습니다.');const changed=store.selectedCompany!==validated.id;const companies=store.companies.filter(c=>c.id!==validated.id);companies.push(validated);if(companies.length>20)throw Error('이 브라우저의 기업은 최대 20개까지 등록할 수 있습니다.');write({...store,companies,selectedCompany:validated.id,selectedDevice:changed?'':store.selectedDevice,...extra});if(changed){reading=null;sensorEpoch++;resetEmission();resetCredit();}viewedReport=null;render();$('storage-status').textContent='브라우저 저장 완료 · 서버 반영은 별도 저장';}
 function option(value,label){const el=document.createElement('option');el.value=value;el.textContent=label;return el;}
 function fillSelectors(){
-  $('company-select').replaceChildren(...(store.companies.length?store.companies.map(w=>option(w.id,w.name)):[option('','기업 로그인 필요')]));$('company-select').value=store.selectedCompany;
+  if($('company-select'))$('company-select').replaceChildren(...(store.companies.length?store.companies.map(w=>option(w.id,w.name)):[option('','기업 로그인 필요')]));if($('company-select'))$('company-select').value=store.selectedCompany;
   $('workspace-device').replaceChildren(option('','선택 안 함 · 예시 데이터'),...store.devices.map(d=>option(d.id,d.id)));$('workspace-device').value=store.selectedDevice;
   $('soil-device').replaceChildren(option('','선택 안 함 · 예시 환경'),...store.devices.map(d=>option(d.id,d.id)));$('soil-device').value=store.selectedDevice;
 }
