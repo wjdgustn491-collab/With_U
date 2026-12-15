@@ -3,3 +3,5 @@
 .green-estimate{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;margin-top:20px;border:1px solid #c8e2d1;border-radius:12px;background:#f1faf3}.green-estimate p{margin:4px 0}.green-estimate button{flex-shrink:0}@media(max-width:650px){.green-estimate{align-items:flex-start;flex-direction:column}}
 
 [hidden]{display:none!important}#assignment-list p{padding:12px;background:#edf5f3;border-radius:8px;overflow-wrap:anywhere}#admin-access{max-width:700px;margin:40px auto}#assignment-status{font-size:13px;color:#176b70}
+
+.panel table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.92rem}.panel th,.panel td{border:1px solid #d7ddd3;padding:.35rem .5rem;text-align:left}.panel th{background:#f1f4ee}

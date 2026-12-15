@@ -56,7 +56,7 @@
     const groups=list(r.groups,50,'수종 그룹').map(g=>{
       const out={species:text(g.species,'수종명',80)};
       for(const k of ['n0','n1','d0','d1','h0','h1','density','f','bef','r','cf']){if(!['string','number'].includes(typeof g[k])||String(g[k]).length>80)throw Error('수목 입력값을 확인하세요.');out[k]=g[k];}
-      E.tree(out,0);E.tree(out,1);return out;
+      const pre=E.preset&&E.preset(g.preset);if(pre&&Math.abs(Number(out.density)-pre.density*1000)<1e-9&&Number(out.bef)===pre.bef&&Number(out.r)===pre.r&&Number(out.cf)===pre.cf)out.preset=pre.id;E.tree(out,0);E.tree(out,1);return out;
     });
     if(!groups.length)throw Error('수목 조사 자료가 없습니다.');
     return {device:device(r.device),source:'field',dates:dates.map(date),groups};
@@ -85,7 +85,7 @@
     const sum=action=>credits.filter(r=>r.action===action&&r.date>=start).reduce((a,r)=>a+r.quantity,0);
     const candidates=w.surveys.filter(r=>r.device===selected&&r.dates[1]<=end).sort((a,b)=>b.dates[1].localeCompare(a.dates[1])||b.dates[0].localeCompare(a.dates[0]));
     let tree=null;
-    if(candidates.length){const r=candidates[0],baseline=r.groups.reduce((a,g)=>a+E.tree(g,0),0),stock=r.groups.reduce((a,g)=>a+E.tree(g,1),0);tree={stock,annual:(stock-baseline)/E.years(...r.dates),dates:r.dates};}
+    if(candidates.length){const r=candidates[0],baseline=r.groups.reduce((a,g)=>a+E.tree(g,0),0),stock=r.groups.reduce((a,g)=>a+E.tree(g,1),0);const national=r.groups.filter(g=>E.preset&&E.preset(g.preset)).length;tree={stock,annual:(stock-baseline)/E.years(...r.dates),dates:r.dates,basis:{national,generic:r.groups.length-national}};}
     return {emission:rows.length?rows.reduce((a,r)=>a+r.amount,0):null,scopes,count:rows.length,rows,holding:credits.length?[...lots.values()].reduce((a,l)=>a+l.balance,0):null,retired:credits.length?sum('retire'):null,transferred:credits.length?sum('transfer'):null,tree};
   }
   function makeReport(w,start,end,selected,uuid,createdAt,sensor){

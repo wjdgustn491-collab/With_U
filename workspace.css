@@ -45,3 +45,4 @@ button:disabled{cursor:default;opacity:.5;transform:none}.mode-banner{margin:0;p
 .brand-account{display:block;min-width:0;max-width:180px;padding-left:12px;border-left:1px solid #b8d4c9;color:#207554;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .site-header .brand-identity{flex:0 1 auto}.admin-header .brand-identity{flex:0 1 auto}.admin-header .brand-account{max-width:180px}
 @media(max-width:900px){.site-header.account-present{height:auto;min-height:76px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;row-gap:12px}.site-header.account-present .brand-identity{flex:1 1 100%}.site-header.account-present .brand-account{max-width:none;flex:0 1 auto}.site-header.account-present .top-nav{top:calc(100% - 8px)}.account-present~main .page{scroll-margin-top:145px}.admin-header{flex-wrap:wrap}.admin-header .brand-identity{flex:1 1 100%}}
+.report-note{font-size:12px;color:#58736a;margin-top:-8px}

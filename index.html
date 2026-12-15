@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Forest-in 기업용 탄소배출권 및 지속가능경영 리포트 워크스페이스">
+  <meta name="description" content="Forest-in 기업용 탄소 크레딧 및 지속가능경영 리포트 워크스페이스">
   <title>Forest-in | Carbon workspace</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2311352a'/%3E%3Cpath d='M21 47V17h25M21 31h19' fill='none' stroke='%23d7f0d0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
@@ -38,7 +38,7 @@
     </button><span id="header-account" class="brand-account" hidden></span></div>
     <nav class="top-nav" id="workspace-nav" aria-label="주요 메뉴" hidden>
       <button type="button" data-page="dashboard" class="active" onclick="navigate('dashboard')">대시보드</button>
-      <button type="button" data-page="credits" onclick="navigate('credits')">탄소 배출권</button>
+      <button type="button" data-page="credits" onclick="navigate('credits')">탄소 크레딧</button>
       <button type="button" data-page="reports" onclick="navigate('reports')">지속가능경영 리포트</button>
     <button type="button" data-page="data" onclick="navigate('data')">기업 데이터 입력</button>
     <button type="button" id="account-logout" hidden>로그아웃</button></nav>
@@ -62,7 +62,7 @@
         <div class="landing-features">
           <article><span class="landing-number">01</span><h3>기업 탄소 데이터 관리</h3><p>직접 산정한 배출량 또는 활동량과 배출계수를 등록하고, 보고 기간별 배출 현황과 근거자료를 관리합니다.</p><span class="landing-detail">배출 기록 · 기간별 대시보드</span></article>
           <article><span class="landing-number">02</span><h3>사업장 환경과 녹지 기록</h3><p>기업에 연결된 장치의 센서 정보를 확인하고, 관리자가 등록한 현장 수목 조사로 연평균 탄소 저장량 변화를 살펴봅니다.</p><span class="landing-detail">현장 센서 · 수목 조사 자료</span></article>
-          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소배출권의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 지속가능경영 리포트로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
+          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소 크레딧의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 지속가능경영 리포트로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
         </div>
       </section>
       <section class="landing-workflow" aria-labelledby="workflow-title">
@@ -83,14 +83,14 @@
       </div>
       <section class="business-panel"><h2>선택 장치 주변 토양 환경</h2><p id="sensor-status">조회 전</p><label class="soil-device-label">연결 장치 선택<select id="soil-device"></select></label><div id="device-sensors" class="sensor-summary"></div><p>토양·녹지 면적의 탄소 산정은 현재 MVP 범위에 포함하지 않습니다.</p></section>
       <div class="dashboard-actions">
-        <article class="action-panel"><div><span class="eyebrow">CREDIT BALANCE</span><h2>현재 사용 가능한<br>크레딧을 확인하세요.</h2><p>보유, 소각 등록, 이전 완료 수량을 구분해서 봅니다.</p></div><button class="action-link" type="button" onclick="navigate('credits')">탄소배출권 보기 →</button></article>
+        <article class="action-panel"><div><span class="eyebrow">CREDIT BALANCE</span><h2>현재 사용 가능한<br>크레딧을 확인하세요.</h2><p>보유, 소각 등록, 이전 완료 수량을 구분해서 봅니다.</p></div><button class="action-link" type="button" onclick="navigate('credits')">탄소 크레딧 보기 →</button></article>
         <article class="summary-card"><h2>보고서 준비 상태</h2><ul class="summary-list"><li><span>배출 자료</span><b id="emission-count">—</b></li><li><span>보고 범위</span><b id="company-boundary">—</b></li><li><span>내보내기 형식</span><b>DOC · CSV · PDF</b></li></ul><button class="action-link" style="margin-top:13px;background:#12382c;color:#fff" type="button" onclick="navigate('reports')">리포트 열기 →</button></article>
       </div>
     </section>
 
     <section class="page" id="credits" aria-labelledby="credits-title" hidden>
       <article class="credit-overview"><span class="eyebrow">CARBON CREDIT BALANCE</span><h1 id="credits-title">보유 크레딧,<br>명확하게 관리합니다.</h1><p>크레딧 수량은 실제 배출량과 상계하지 않고, 상태별로 분리해 지속가능경영 리포트에 바로 활용할 수 있습니다.</p><div class="credit-major"><b data-value="holding">—</b><span>tCO₂e</span><small>현재 보유</small></div></article>
-      <div class="status-grid" aria-label="탄소배출권 상태">
+      <div class="status-grid" aria-label="탄소 크레딧 상태">
         <article class="status-card available"><span class="status-label">보유</span><strong><span data-value="holding">—</span> <small>tCO₂e</small></strong><p>활용 전 잔여 크레딧</p></article>
         <article class="status-card"><span class="status-label">소각 등록</span><strong><span data-value="retired">—</span> <small>tCO₂e</small></strong><p>소각 증빙 참조 등록</p></article>
         <article class="status-card"><span class="status-label">이전 완료</span><strong><span data-value="transferred">—</span> <small>tCO₂e</small></strong><p>이전 이력 보관</p></article>
@@ -100,7 +100,7 @@
       <div id="credit-ledger" class="business-table"></div>
       <p class="credit-note">보고 유의: 보유·소각·이전 수량은 실제 배출량과 합산하거나 순배출량으로 표기하지 않습니다. 외부 공개 전에는 원장, 소각 증빙, 적용 기준을 확인하세요.</p>
       <section id="green-sample" class="green-sample" aria-labelledby="green-sample-title">
-        <div class="section-head"><div><h2 id="green-sample-title">녹지를 지키기 위한 활동 예시</h2><p>탄소배출권과 함께 관리할 수 있는 현장 보전 활동의 샘플입니다. 실제 운영 시에는 대상지·기간·기록 기준을 정해 적용합니다.</p></div><span class="badge">SAMPLE</span></div>
+        <div class="section-head"><div><h2 id="green-sample-title">녹지를 지키기 위한 활동 예시</h2><p>탄소 크레딧과 함께 관리할 수 있는 현장 보전 활동의 샘플입니다. 실제 운영 시에는 대상지·기간·기록 기준을 정해 적용합니다.</p></div><span class="badge">SAMPLE</span></div>
         <div class="sample-grid">
           <article class="sample-card"><span class="sample-number">01</span><h3>유휴부지 녹지 조성</h3><p>유휴 공간에 지역 환경에 맞는 수목과 초화를 식재하고, 식재 면적과 관리 현황을 지속적으로 기록합니다.</p><span class="sample-proof">기록 예시 · 식재 도면 · 현장 사진</span></article>
           <article class="sample-card"><span class="sample-number">02</span><h3>하천변·공원 식생 복원</h3><p>훼손된 수변과 공원 가장자리의 식생을 보완해 녹지 연결성을 높이고, 계절별 변화 상태를 점검합니다.</p><span class="sample-proof">기록 예시 · 구역 지도 · 점검 일지</span></article>
