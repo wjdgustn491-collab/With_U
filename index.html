@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Forest-in 기업용 탄소 크레딧 및 지속가능경영 리포트 워크스페이스">
+  <meta name="description" content="Forest-in 기업용 탄소 크레딧 및 탄소경영 보고서 워크스페이스">
   <title>Forest-in | Carbon workspace</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2311352a'/%3E%3Cpath d='M21 47V17h25M21 31h19' fill='none' stroke='%23d7f0d0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
@@ -41,12 +41,13 @@
       <button type="button" data-page="landowner" data-role="landowner" onclick="navigate('landowner')">내 녹지</button>
       <button type="button" data-page="dashboard" data-role="company" class="active" onclick="navigate('dashboard')">대시보드</button>
       <button type="button" data-page="credits" data-role="company" onclick="navigate('credits')">탄소 크레딧</button>
-      <button type="button" data-page="reports" data-role="company" onclick="navigate('reports')">지속가능경영 리포트</button>
-    <button type="button" data-page="data" data-role="company" onclick="navigate('data')">기업 데이터 입력</button>
+      <button type="button" data-page="data" data-role="company" onclick="navigate('data')">기업 데이터 입력</button>
+      <button type="button" data-page="reports" data-role="company" onclick="navigate('reports')">탄소경영 보고서</button>
+    
     <a class="admin-nav" href="admin.html" data-role="member">현장 관리</a>
     <button type="button" id="account-logout" hidden>로그아웃</button></nav>
     <button class="header-cta login-cta" type="button" id="account-login">로그인</button>
-    <button class="header-cta" type="button" id="report-export" onclick="openReportExport()" hidden>리포트 내보내기 ↗</button>
+    <button class="header-cta" type="button" id="report-export" onclick="openReportExport()" hidden>보고서 내보내기 ↗</button>
     <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" onclick="toggleMenu()" hidden>☰</button>
   </header>
 
@@ -65,7 +66,7 @@
         <div class="landing-features">
           <article><span class="landing-number">01</span><h3>기업 탄소 데이터 관리</h3><p>직접 산정한 배출량 또는 활동량과 배출계수를 등록하고, 보고 기간별 배출 현황과 근거자료를 관리합니다.</p><span class="landing-detail">배출 기록 · 기간별 대시보드</span></article>
           <article><span class="landing-number">02</span><h3>사업장 환경과 녹지 기록</h3><p>기업에 연결된 장치의 센서 정보를 확인하고, 현장 관리에서 등록한 수목 조사로 연평균 탄소 저장량 변화를 살펴봅니다.</p><span class="landing-detail">현장 센서 · 수목 조사 자료</span></article>
-          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소 크레딧의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 지속가능경영 리포트로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
+          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소 크레딧의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 탄소경영 보고서로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
         </div>
       </section>
       <section class="landing-workflow" aria-labelledby="workflow-title">
@@ -104,31 +105,63 @@
       <p class="credit-note">흡수 추정치는 현장 조사와 국가고유계수(또는 공통 근사값)로 계산한 값이며, 산림청 인증을 받은 크레딧이 아닙니다. 크레딧으로 인정받으려면 산림탄소상쇄 등록과 제3자 검증이 필요합니다.</p>
     </section>
     <section class="page" id="credits" aria-labelledby="credits-title" hidden>
-      <article class="credit-overview"><span class="eyebrow">CARBON CREDIT BALANCE</span><h1 id="credits-title">보유 크레딧,<br>명확하게 관리합니다.</h1><p>크레딧 수량은 실제 배출량과 상계하지 않고, 상태별로 분리해 지속가능경영 리포트에 바로 활용할 수 있습니다.</p><div class="credit-major"><b data-value="holding">—</b><span>tCO₂e</span><small>현재 보유</small></div></article>
+      <div class="intro"><div><span class="eyebrow">CARBON CREDITS</span><h1 id="credits-title">탄소 크레딧</h1><p>보유·소각·이전 수량과 등록부 기록을 확인합니다. 크레딧은 배출량과 상계하지 않고 따로 관리합니다.</p></div><span class="asof" id="credit-period"></span></div>
       <div class="status-grid" aria-label="탄소 크레딧 상태">
         <article class="status-card available"><span class="status-label">보유</span><strong><span data-value="holding">—</span> <small>tCO₂e</small></strong><p>활용 전 잔여 크레딧</p></article>
         <article class="status-card"><span class="status-label">소각 등록</span><strong><span data-value="retired">—</span> <small>tCO₂e</small></strong><p>소각 증빙 참조 등록</p></article>
         <article class="status-card"><span class="status-label">이전 완료</span><strong><span data-value="transferred">—</span> <small>tCO₂e</small></strong><p>이전 이력 보관</p></article>
       </div>
-      <div class="section-head"><div><h2>크레딧 현황</h2><p>보고서에는 각 상태를 별도 항목으로 제시합니다.</p></div><span class="badge"><span id="credit-period"></span></span></div>
-      <div class="credit-table"><table><thead><tr><th>구분</th><th>수량</th><th>리포트 표기</th><th>상태</th></tr></thead><tbody><tr><td>보유 크레딧</td><td><span data-value="holding">—</span> tCO₂e</td><td>활용 전 잔여 수량</td><td><span class="status-tag hold">보유</span></td></tr><tr><td>소각 등록 크레딧</td><td><span data-value="retired">—</span> tCO₂e</td><td>사용자 입력·근거자료 참조 기준</td><td><span class="status-tag retired">소각 등록</span></td></tr><tr><td>이전 완료 크레딧</td><td><span data-value="transferred">—</span> tCO₂e</td><td>이전 이력 기준</td><td><span class="status-tag transferred">이전 완료</span></td></tr></tbody></table></div>
+      <div class="section-head"><div><h2>크레딧 기록</h2><p>등록부와 일련번호 기준으로 입고·소각·이전 기록을 보여줍니다. 기록 추가는 기업 데이터 입력에서 합니다.</p></div></div>
       <div id="credit-ledger" class="business-table"></div>
       <p class="credit-note">보고 유의: 보유·소각·이전 수량은 실제 배출량과 합산하거나 순배출량으로 표기하지 않습니다. 외부 공개 전에는 원장, 소각 증빙, 적용 기준을 확인하세요.</p>
-      <section id="green-sample" class="green-sample" aria-labelledby="green-sample-title">
-        <div class="section-head"><div><h2 id="green-sample-title">녹지를 지키기 위한 활동 예시</h2><p>탄소 크레딧과 함께 관리할 수 있는 현장 보전 활동의 샘플입니다. 실제 운영 시에는 대상지·기간·기록 기준을 정해 적용합니다.</p></div><span class="badge">SAMPLE</span></div>
+      <section id="green-sample" class="green-sample forest-project" aria-labelledby="green-sample-title">
+        <div class="section-head"><div><span class="eyebrow">FOREST-IN PROJECT</span><h2 id="green-sample-title">Forest-in 녹지 연계 프로젝트</h2><p>Forest-in 운영진이 우리 기업과 함께 진행하는 지역 녹지 프로젝트입니다. 녹지를 연결하고, 현장을 측정하고, 필요하면 크레딧 인증까지 지원합니다.</p></div></div>
+        <div class="project-status" id="project-status"></div>
         <div class="sample-grid">
-          <article class="sample-card"><span class="sample-number">01</span><h3>유휴부지 녹지 조성</h3><p>유휴 공간에 지역 환경에 맞는 수목과 초화를 식재하고, 식재 면적과 관리 현황을 지속적으로 기록합니다.</p><span class="sample-proof">기록 예시 · 식재 도면 · 현장 사진</span></article>
-          <article class="sample-card"><span class="sample-number">02</span><h3>하천변·공원 식생 복원</h3><p>훼손된 수변과 공원 가장자리의 식생을 보완해 녹지 연결성을 높이고, 계절별 변화 상태를 점검합니다.</p><span class="sample-proof">기록 예시 · 구역 지도 · 점검 일지</span></article>
-          <article class="sample-card"><span class="sample-number">03</span><h3>생육 및 유지관리 모니터링</h3><p>수목 고사율, 관수·정비 이력, 생태 관찰 결과를 정기적으로 관리해 녹지의 유지 상태를 확인합니다.</p><span class="sample-proof">기록 예시 · 관리 대장 · 관찰 기록</span></article>
+          <article class="sample-card"><span class="sample-number">01</span><h3>지역 녹지 연결</h3><p>기업 주변 지역의 녹지 보유자(지주)와 기업을 연결합니다. 기업은 녹지 관리를 후원하고, 녹지에서 나오는 흡수 실적과 생태 기록을 ESG 자료로 활용합니다.</p><span class="sample-proof">운영진 역할 · 녹지 발굴 · 지주 매칭 · 협약 지원</span></article>
+          <article class="sample-card"><span class="sample-number">02</span><h3>장치 설치·측정 모니터링</h3><p>연결된 녹지에 측정 장치를 설치하고 토양 상태, 생태 카메라, 정기 수목 조사로 녹지가 잘 유지되는지 기록합니다. 결과는 이 화면과 보고서에 자동 반영됩니다.</p><span class="sample-proof">운영진 역할 · 장치 설치 · 수목 조사 · 데이터 관리</span></article>
+          <article class="sample-card"><span class="sample-number">03</span><h3>크레딧 인증 지원</h3><p>녹지를 새로 조성하거나 관리 활동을 늘린 경우, 산림청 산림탄소상쇄제도 등록에 필요한 사업계획·모니터링 자료 작성을 돕습니다. 인증은 산림청 절차와 제3자 검증을 거쳐야 합니다.</p><span class="sample-proof">운영진 역할 · 등록 서류 · 모니터링 보고서 · 검증 대응</span></article>
         </div>
-        <p class="sample-footnote">위 내용은 화면 구성용 샘플입니다. 녹지 보전 활동만으로 크레딧이 자동 발행되지는 않으며, 감축 주장에는 적용 방법론과 기준선, 검증 절차가 필요합니다.</p>
+        <p class="sample-footnote">흡수 수치는 현장 조사로 계산한 추정치이며, 공식 인증 전에는 크레딧으로 쓸 수 없습니다. 크레딧 인증 지원은 신규 조성이나 관리 강화처럼 추가 흡수가 생기는 활동에 해당합니다.</p>
       </section>
     </section>
 
     <section class="page" id="reports" aria-labelledby="reports-title" hidden>
-      <div class="intro"><div><span class="eyebrow">EXPORT READY</span><h1 id="reports-title">지속가능경영 리포트</h1><p>분기 또는 연간 기준의 요약 문안을 내려받아 보고서에 바로 넣을 수 있습니다.</p></div><span class="asof">DOC · CSV · PDF 지원</span></div>
+      <div class="intro"><div><span class="eyebrow">EXPORT READY</span><h1 id="reports-title">탄소경영 보고서</h1><p>아래 질문에 답하면 원청사·거래처 제출용 1~2쪽 탄소경영 보고서가 만들어집니다. 배출·크레딧·녹지 자료는 입력해 둔 기록에서 자동으로 채워집니다.</p></div><span class="asof">DOC · CSV · PDF 지원</span></div>
+      <form id="profile-form" class="business-panel report-input" novalidate>
+        <div class="section-head"><div><span class="eyebrow">STEP 1 · 보고서 작성 정보</span><h2>보고서에 들어갈 내용을 알려주세요</h2><p>모르는 칸은 비워도 됩니다. 비운 항목은 보고서에 '미입력'으로 표시됩니다. 저장 후 '기업 자료 서버 저장'을 눌러야 다른 컴퓨터에서도 보입니다.</p></div></div>
+        <fieldset class="report-q"><legend>1. 우리 회사 소개</legend><div class="business-form">
+          <label>업종<input name="industry" maxlength="100" placeholder="예: 자동차 부품 제조"></label>
+          <label>주요 제품·서비스<input name="products" maxlength="200" placeholder="예: 브레이크 패드, 금속 가공품"></label>
+          <label>직원 수 (명)<input name="employees" type="number" min="0" step="1" placeholder="선택"></label>
+          <label>보고 담당자<input name="contact" maxlength="100" placeholder="예: 환경안전팀 홍길동 대리"></label>
+          <label>매출액 또는 생산량<input name="revenue" type="number" min="0" step="any" placeholder="배출 집약도 계산용 · 선택"></label>
+          <label>단위<input name="revenueUnit" maxlength="20" placeholder="예: 백만원, 톤"></label>
+        </div></fieldset>
+        <fieldset class="report-q"><legend>2. 환경경영을 어떻게 하고 있나요?</legend><div class="business-form">
+          <label>환경·탄소 방침이 있나요?<select name="policy"><option value="">선택 안 함</option><option value="yes">있음 (문서화된 방침)</option><option value="no">아직 없음</option></select></label>
+          <label>담당 부서·담당자<input name="org" maxlength="200" placeholder="예: 생산관리팀이 겸직, 월 1회 점검"></label>
+          <label class="workspace-wide">보유한 환경 인증<input name="certs" maxlength="200" placeholder="예: ISO 14001, 녹색기업 지정 · 없으면 비워두세요"></label>
+        </div></fieldset>
+        <fieldset class="report-q"><legend>3. 감축 목표가 있나요?</legend><div class="business-form">
+          <label>기준 연도<input name="baseYear" type="number" min="1990" max="2100" step="1" placeholder="예: 2025"></label>
+          <label>목표 연도<input name="targetYear" type="number" min="1990" max="2100" step="1" placeholder="예: 2030"></label>
+          <label>목표 감축률 (%)<input name="reduction" type="number" min="0" max="100" step="any" placeholder="예: 30"></label>
+          <p class="workspace-wide report-hint">기준 연도 배출량은 입력한 배출 기록에서 자동으로 계산합니다.</p>
+        </div></fieldset>
+        <fieldset class="report-q"><legend>4. 탄소를 줄이기 위해 무엇을 했나요?</legend>
+          <p class="report-hint">계획만 세운 일은 '계획'으로, 끝난 일은 '완료'로 골라주세요. 감축량은 아는 경우에만 적고, 보고서에는 '추정'으로 표시됩니다.</p>
+          <div id="action-list" class="activity-list"></div><button type="button" class="row-action" id="add-action">+ 감축 활동 추가</button>
+        </fieldset>
+        <fieldset class="report-q"><legend>5. 탄소 흡수를 늘리기 위해 무엇을 했나요?</legend>
+          <p class="report-hint">Forest-in 연계 녹지는 자동으로 보고서에 들어갑니다. 사업장 안 식재처럼 직접 한 활동만 추가하세요.</p>
+          <div id="sink-list" class="activity-list"></div><button type="button" class="row-action" id="add-sink">+ 흡수 활동 추가</button>
+        </fieldset>
+        <fieldset class="report-q"><legend>6. 앞으로의 계획</legend><label class="workspace-wide">내년 이후 계획<textarea name="plan" maxlength="1000" rows="3" placeholder="예: 2027년 태양광 100kW 설치 검토, 공장 남측 유휴부지 녹지 조성"></textarea></label></fieldset>
+        <div class="workspace-actions"><button type="submit" class="primary">보고서 정보 저장</button><span id="profile-status"></span></div>
+      </form>
       <div class="report-shell">
-        <aside class="report-settings"><h2>리포트 설정</h2><p>보고 기간을 고르면 화면과 다운로드 내용이 함께 바뀝니다.</p><label for="report-period">보고 기간</label><select id="report-period"><option value="custom">현재 선택 기간</option><option value="q1">시작 연도 1분기</option><option value="q2">시작 연도 2분기</option><option value="q3">시작 연도 3분기</option><option value="q4">시작 연도 4분기</option><option value="annual">시작 연도 연간</option></select><div class="download-actions"><button type="button" id="save-report" class="download-primary">보고서 저장</button><button class="download-primary" type="button" onclick="downloadReport('doc')">DOC 다운로드</button><button class="download-secondary" type="button" onclick="downloadReport('csv')">CSV 다운로드</button><button class="download-secondary" type="button" onclick="printReport()">PDF로 저장 / 인쇄</button></div><p class="report-side-note">선택한 데이터 모드와 입력 근거가 보고서에 함께 표시됩니다. 저장한 보고서는 생성 당시의 자료를 보관합니다.</p></aside>
+        <aside class="report-settings"><h2>보고서 설정</h2><p>보고 기간을 고르면 화면과 다운로드 내용이 함께 바뀝니다.</p><label for="report-period">보고 기간</label><select id="report-period"><option value="custom">현재 선택 기간</option><option value="q1">시작 연도 1분기</option><option value="q2">시작 연도 2분기</option><option value="q3">시작 연도 3분기</option><option value="q4">시작 연도 4분기</option><option value="annual">시작 연도 연간</option></select><div class="download-actions"><button type="button" id="save-report" class="download-primary">보고서 저장</button><button class="download-primary" type="button" onclick="downloadReport('doc')">DOC 다운로드</button><button class="download-secondary" type="button" onclick="downloadReport('csv')">CSV 다운로드</button><button class="download-secondary" type="button" onclick="printReport()">PDF로 저장 / 인쇄</button></div><p class="report-side-note">선택한 데이터 모드와 입력 근거가 보고서에 함께 표시됩니다. 저장한 보고서는 생성 당시의 자료를 보관합니다.</p></aside>
         <article class="report-paper" id="report-paper" aria-live="polite"></article>
       </div>
       <section class="business-panel" id="report-history"><h2>저장한 보고서</h2><button type="button" class="row-action" id="live-report">현재 자료로 보기</button><div id="report-list" class="report-list"></div></section>

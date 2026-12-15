@@ -31,6 +31,11 @@ test('only field surveys and the selected device contribute; area and soil do no
   assert.equal(B.summarize(w,'2026-09-01','2026-09-30','pi5-monitor-02').tree,null);
   assert.equal(B.summarize(w,'2026-01-01','2026-08-31','pi5-monitor-01').tree,null);
   {const pg={...group,preset:'pine-central',density:470,bef:1.41,r:.25,cf:.5};const sv=B.survey({source:'field',device:'pi5-monitor-01',dates:['2025-09-01','2026-09-01'],groups:[pg,group]});assert.equal(sv.groups[0].preset,'pine-central');assert.equal(sv.groups[1].preset,undefined);const fake=B.survey({source:'field',device:'pi5-monitor-01',dates:['2025-09-01','2026-09-01'],groups:[{...pg,bef:2}]});assert.equal(fake.groups[0].preset,undefined);const ww=empty();ww.surveys=[sv];const t=B.summarize(ww,'2026-01-01','2026-12-31','pi5-monitor-01').tree;assert.deepEqual(t.basis,{national:1,generic:1});}
+  {const pf=B.profile({industry:'금속 가공',revenue:'1200',revenueUnit:'백만원',policy:'yes',target:{baseYear:2025,targetYear:2030,reduction:'30'},actions:[{id:'44444444-4444-4444-8444-000000000001',title:'LED 교체',type:'efficiency',status:'done',amount:'3.2',evidence:'공사 완료 확인서'}],sinks:[{id:'44444444-4444-4444-8444-000000000002',title:'공장 녹지 식재',type:'planting',status:'ongoing',area:'600 m²',evidence:'식재 도면'}]});
+  assert.equal(pf.revenue,1200);assert.equal(pf.actions[0].amount,3.2);assert.equal(pf.target.reduction,30);assert.equal(B.profile(undefined).actions.length,0);
+  assert.throws(()=>B.profile({actions:[{id:'44444444-4444-4444-8444-000000000003',title:'x',type:'bogus',evidence:'y'}]}));
+  assert.throws(()=>B.profile({target:{baseYear:2030,targetYear:2025}}));assert.throws(()=>B.profile({revenue:'10'}));
+  const wp={...empty(),profile:pf,emissions:[{id:'44444444-4444-4444-8444-000000000009',date:'2025-05-01',scope:'1',source:'LNG',method:'direct',amount:10,evidence:'bill'}]};assert.equal(B.baseline(wp,2025),10);assert.equal(B.workspace(wp).profile.industry,'금속 가공');}
   assert.throws(()=>B.survey({...w.surveys[0],source:'draft'}));assert.equal(w.surveys[0].area,undefined);
 });
 test('report snapshots survive edits and reject simulation and cross-company contamination',()=>{

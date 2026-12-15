@@ -61,9 +61,31 @@
     if(!groups.length)throw Error('수목 조사 자료가 없습니다.');
     return {device:device(r.device),source:'field',dates:dates.map(date),groups};
   }
+  // 탄소경영 보고서 작성용 기업 정보. 모든 항목은 선택 입력이며, 비어 있으면 보고서에 '미입력'으로 표시한다.
+  const ACTION_TYPES={efficiency:'에너지 효율 개선',renewable:'재생에너지 사용',fuel:'연료·원료 전환',process:'공정·설비 개선',transport:'수송·물류 개선',other:'기타'};
+  const SINK_TYPES={planting:'녹지 조성·식재',management:'녹지 유지관리',partnership:'지역 녹지 연계',other:'기타'};
+  const STATUSES={planned:'계획',ongoing:'진행 중',done:'완료'};
+  function opt(v,label,max){return v==null?'':text(String(v),label,max,true);}
+  function optNum(v,min,max,label){return v==null||String(v).trim()===''?null:num(v,min,max,label);}
+  function optDate(v){return v==null||v===''?'':date(v);}
+  function pick(v,map,label,fallback){if(v==null||v==='')return fallback;if(!Object.hasOwn(map,v))throw Error(label+'을 선택하세요.');return v;}
+  function profile(p){
+    p=p&&typeof p==='object'&&!Array.isArray(p)?p:{};const t=p.target&&typeof p.target==='object'?p.target:{};
+    const out={industry:opt(p.industry,'업종',100),products:opt(p.products,'주요 제품',200),employees:optNum(p.employees,0,10000000,'직원 수'),
+      revenue:optNum(p.revenue,0,1e15,'매출액·생산량'),revenueUnit:opt(p.revenueUnit,'매출액·생산량 단위',20),contact:opt(p.contact,'보고 담당자',100),
+      policy:pick(p.policy,{yes:1,no:1},'환경 방침 여부',''),org:opt(p.org,'담당 조직',200),certs:opt(p.certs,'환경 인증',200),
+      target:{baseYear:optNum(t.baseYear,1990,2100,'기준 연도'),targetYear:optNum(t.targetYear,1990,2100,'목표 연도'),reduction:optNum(t.reduction,0,100,'목표 감축률')},
+      actions:list(p.actions??[],30,'감축 활동').map(a=>({id:id(a.id),title:text(a.title,'감축 활동명',120),type:pick(a.type,ACTION_TYPES,'활동 분류','other'),status:pick(a.status,STATUSES,'진행 상태','planned'),start:optDate(a.start),amount:optNum(a.amount,0,1e9,'감축량'),evidence:text(a.evidence,'감축 활동 근거',300)})),
+      sinks:list(p.sinks??[],20,'흡수 활동').map(a=>({id:id(a.id),title:text(a.title,'흡수 활동명',120),type:pick(a.type,SINK_TYPES,'흡수 활동 분류','other'),status:pick(a.status,STATUSES,'진행 상태','planned'),area:opt(a.area,'면적·규모',60),evidence:text(a.evidence,'흡수 활동 근거',300)})),
+      plan:opt(p.plan,'향후 계획',1000)};
+    if(out.target.baseYear&&out.target.targetYear&&out.target.targetYear<=out.target.baseYear)throw Error('목표 연도는 기준 연도보다 뒤여야 합니다.');
+    if(out.revenue!=null&&!out.revenueUnit)throw Error('매출액·생산량의 단위를 입력하세요.');
+    return out;
+  }
+  function baseline(w,year){if(!year)return null;const rows=w.emissions.filter(r=>r.date.startsWith(String(year)));return rows.length?rows.reduce((a,r)=>a+r.amount,0):null;}
   function base(w){
     if(!w||w.version!==1)throw Error('기업 자료 형식이 올바르지 않습니다.');
-    const out={version:1,id:id(w.id),name:text(w.name,'기업명',120),boundary:text(w.boundary,'사업장·보고 경계',500),emissions:list(w.emissions,200,'배출 기록').map(emission),credits:list(w.credits,200,'크레딧 기록').map(credit),surveys:list(w.surveys,50,'수목 조사').map(survey)};
+    const out={version:1,id:id(w.id),name:text(w.name,'기업명',120),boundary:text(w.boundary,'사업장·보고 경계',500),emissions:list(w.emissions,200,'배출 기록').map(emission),credits:list(w.credits,200,'크레딧 기록').map(credit),surveys:list(w.surveys,50,'수목 조사').map(survey),profile:profile(w.profile)};
     const ids=[...out.emissions,...out.credits].map(r=>r.id);if(new Set(ids).size!==ids.length)throw Error('중복 자료 식별자가 있습니다.');
     const keys=out.surveys.map(r=>JSON.stringify([r.device,...r.dates]));if(new Set(keys).size!==keys.length)throw Error('같은 장치·조사 기간의 수목 자료가 중복되었습니다.');
     ledger(out.credits);return out;
@@ -73,6 +95,7 @@
     const start=date(r.start),end=date(r.end);if(start>end)throw Error('보고 시작일과 종료일을 확인하세요.');
     const out={id:id(r.id),createdAt:r.createdAt,start,end,device:device(r.device),data:base(r.data)};
     if(out.data.surveys.some(s=>s.device!==out.device))throw Error('다른 장치의 조사 자료가 보고서에 포함되어 있습니다.');
+    if(r.baseline!=null)out.baseline=num(r.baseline,0,1e12,'기준 연도 배출량');
     if(r.sensor){const value=E.sensor(r.sensor);if(value.device_id!==out.device||value.source!=='hardware')throw Error('보고서의 실제 센서 출처가 올바르지 않습니다.');out.sensor=value;}
     return out;
   }
@@ -89,10 +112,10 @@
     return {emission:rows.length?rows.reduce((a,r)=>a+r.amount,0):null,scopes,count:rows.length,rows,holding:credits.length?[...lots.values()].reduce((a,l)=>a+l.balance,0):null,retired:credits.length?sum('retire'):null,transferred:credits.length?sum('transfer'):null,tree};
   }
   function makeReport(w,start,end,selected,uuid,createdAt,sensor){
-    summarize(w,start,end,selected);
-    return report({id:uuid,createdAt,start,end,device:selected,data:{...base(w),emissions:w.emissions.filter(r=>r.date>=start&&r.date<=end),credits:w.credits.filter(r=>r.date<=end),surveys:w.surveys.filter(r=>r.device===selected&&r.dates[1]<=end)},sensor});
+    summarize(w,start,end,selected);const b=baseline(w,profile(w.profile).target.baseYear);
+    return report({id:uuid,createdAt,start,end,device:selected,...(b!=null?{baseline:b}:{}),data:{...base(w),emissions:w.emissions.filter(r=>r.date>=start&&r.date<=end),credits:w.credits.filter(r=>r.date<=end),surveys:w.surveys.filter(r=>r.device===selected&&r.dates[1]<=end)},sensor});
   }
   function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=v==null?'미입력':String(v);if(typeof v!=='number'&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');}
-  const api={id,date,device,emission,credit,ledger,survey,workspace,summarize,makeReport,report,csv};
+  const api={id,date,device,emission,credit,ledger,survey,profile,baseline,ACTION_TYPES,SINK_TYPES,STATUSES,workspace,summarize,makeReport,report,csv};
   if(typeof module!=='undefined')module.exports=api;else root.BusinessEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
