@@ -93,16 +93,14 @@
     </section>
 
     <section class="page" id="landowner" aria-labelledby="landowner-title" hidden>
-      <div class="intro"><div><span class="eyebrow">MY GREEN SPACE</span><h1 id="landowner-title">내 녹지 현황</h1><p>연결된 장치의 현장 조사와 토양 센서로 내 녹지의 상태와 탄소 흡수 추정치를 확인합니다.</p></div><span class="asof" id="land-status">불러오는 중</span></div>
-      <section class="business-panel land-bar" aria-label="장치 선택"><label>내 녹지 장치<select id="land-device"></select></label><div class="workspace-wide workspace-actions"><a class="land-link" href="admin.html">현장 관리 열기 →</a><button type="button" id="land-refresh">다시 불러오기</button></div></section>
-      <div class="metric-grid land-metrics">
-        <article class="metric"><div class="metric-label"><span>탄소 흡수 추정치</span></div><div class="metric-value"><span id="land-annual">—</span> <small>tCO₂/년</small></div><p class="metric-note" id="land-annual-note">현장 수목 조사 등록 필요</p></article>
-        <article class="metric"><div class="metric-label"><span>현재 수목 탄소 저장량</span></div><div class="metric-value"><span id="land-stock">—</span> <small>tCO₂</small></div><p class="metric-note" id="land-basis">조사 자료 없음</p></article>
-        <article class="metric"><div class="metric-label"><span>연결된 기업</span></div><div class="metric-value land-partner" id="land-partner">—</div><p class="metric-note">운영자가 같은 장치에 연결한 기업입니다.</p></article>
-      </div>
+      <div class="intro"><div><span class="eyebrow">MY GREEN SPACE</span><h1 id="landowner-title">내 녹지 현황</h1><p>내 녹지에 설치된 장치의 토양 상태와 생태 기록, 그리고 함께하는 기업을 확인합니다.</p></div><span class="asof" id="land-status">불러오는 중</span></div>
+      <section class="business-panel land-bar" aria-label="장치와 연결 기업 선택">
+        <label>내 녹지 장치<select id="land-device"></select></label>
+        <label>연결된 기업<select id="land-company"></select></label>
+        <div class="land-actions"><a class="land-link" href="admin.html">현장 관리 열기 →</a><button type="button" id="land-refresh">다시 불러오기</button></div>
+      </section>
       <section class="business-panel"><h2>토양 상태</h2><p id="land-sensor-status">조회 전</p><div id="land-sensors" class="sensor-summary"></div></section>
-      <section class="business-panel land-bio"><h2>생물다양성 기록 <span class="badge">준비 중</span></h2><p>생태 카메라로 관찰한 동물 종 수와 관찰 횟수를 이곳에 보여줄 예정입니다. 멸종위기종이 관찰되더라도 정확한 위치는 공개하지 않습니다.</p></section>
-      <p class="credit-note">흡수 추정치는 현장 조사와 국가고유계수(또는 공통 근사값)로 계산한 값이며, 산림청 인증을 받은 크레딧이 아닙니다. 크레딧으로 인정받으려면 산림탄소상쇄 등록과 제3자 검증이 필요합니다.</p>
+      <section class="business-panel land-bio"><h2>생물다양성 기록</h2><p>장치 카메라가 동물을 감지하면 사진이 기록됩니다. 실시간 사진 기록은 <a href="admin.html#camera-log">현장 관리 → 동물 감지 기록</a>에서 볼 수 있습니다. 멸종위기종이 찍혀도 정확한 위치는 공개하지 않습니다.</p></section>
     </section>
     <section class="page" id="credits" aria-labelledby="credits-title" hidden>
       <div class="intro"><div><span class="eyebrow">CARBON CREDITS</span><h1 id="credits-title">탄소 크레딧</h1><p>보유·소각·이전 수량과 등록부 기록을 확인합니다. 크레딧은 배출량과 상계하지 않고 따로 관리합니다.</p></div><span class="asof" id="credit-period"></span></div>

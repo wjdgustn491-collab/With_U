@@ -14,17 +14,8 @@ window.LandownerView=(()=>{
       box.append(title,value,detail);$('land-sensors').append(box);
     }
   }
-  function renderTree(device){
-    let tree=null;
-    try{if(workspace&&device)tree=B.summarize(workspace,'2000-01-01',today(),device).tree;}catch{}
-    $('land-annual').textContent=fmt(tree?.annual,3);$('land-stock').textContent=fmt(tree?.stock,3);
-    $('land-annual-note').textContent=tree?`${tree.dates.join(' ~ ')} 조사 비교 · 추정치`:'현장 관리에서 수목 조사를 등록하세요.';
-    $('land-basis').textContent=tree?.basis?`국가고유계수 ${tree.basis.national}개 · 공통 근사값 ${tree.basis.generic}개 수종 그룹`:'조사 자료 없음';
-  }
   async function showDevice(){
-    const device=$('land-device').value,mine=++epoch,info=devices.find(d=>d.id===device);
-    $('land-partner').textContent=info?.partner?.name||(device?'연결된 기업 없음':'—');
-    renderTree(device);
+    const device=$('land-device').value,mine=++epoch;syncCompany(device);
     if(!device){sensors(null,'연결된 장치가 없습니다. 운영자가 장치를 연결하면 표시됩니다.');return;}
     sensors(null,'토양 기록 조회 중');
     try{
@@ -40,11 +31,16 @@ window.LandownerView=(()=>{
       workspace=B.workspace(w.document);devices=(links.devices||[]).map(d=>({id:B.device(d.id),partner:d.partner||null}));
       const previous=$('land-device').value;
       $('land-device').replaceChildren(...(devices.length?devices.map(d=>option(d.id,d.id)):[option('','연결된 장치 없음')]));
-      if(devices.some(d=>d.id===previous))$('land-device').value=previous;
+      if(devices.some(d=>d.id===previous))$('land-device').value=previous;fillCompanies();
       $('land-status').textContent=`${workspace.name} · ${workspace.boundary}`;
       await showDevice();
     }catch(e){$('land-status').textContent='불러오기 실패 · '+e.message;}
   }
+  // 연결 기업 드롭다운: 기업을 고르면 그 기업과 연결된 내 장치로 이동한다.
+  function companies(){const map=new Map();for(const d of devices)if(d.partner?.name){if(!map.has(d.partner.name))map.set(d.partner.name,[]);map.get(d.partner.name).push(d.id);}return map;}
+  function fillCompanies(){const map=companies();$('land-company').replaceChildren(...(map.size?[...map.keys()].map(n=>option(n,n)):[option('','연결된 기업 없음')]));$('land-company').disabled=!map.size;}
+  function syncCompany(device){const name=devices.find(d=>d.id===device)?.partner?.name;if(name)$('land-company').value=name;else if(companies().size){$('land-company').value='';}}
+  $('land-company').onchange=()=>{const ids=companies().get($('land-company').value)||[];if(ids.length&&!ids.includes($('land-device').value)){$('land-device').value=ids[0];showDevice();}};
   $('land-device').onchange=showDevice;$('land-refresh').onclick=load;
   return {load};
 })();
