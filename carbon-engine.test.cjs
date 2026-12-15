@@ -21,4 +21,10 @@ const s=E.sensor({device_id:'RPI-01',timestamp:'2026-09-21T03:00:00Z',source:'ha
 assert.equal(s.soil_temperature,0);assert.equal(s.soil_ec,null);assert.equal(s.soil_ph,null);
 assert.throws(()=>E.sensor({...s,soil_ph:15}));
 assert.throws(()=>E.sensor({...s,source:'live'}));
+const pine=E.preset('pine-central');
+assert.equal(pine.density,0.47);assert.equal(pine.bef,1.41);assert.equal(pine.r,0.25);assert.equal(pine.cf,0.5);
+assert.equal(E.preset('nope'),null);
+assert.ok(E.SPECIES_PRESETS.every(p=>p.density>0.3&&p.density<1&&p.bef>=1&&p.r>0&&p.source));
+const gp={...g,density:pine.density*1000,bef:pine.bef,r:pine.r,cf:pine.cf};
+assert.ok(Math.abs(E.tree(gp,0)-Math.PI*0.01*8*0.45*470*1.41*1.25*0.5*(44/12)/1000)<1e-12);
 console.log('PASS: tree units, zero/missing values, dates, polygons and sensor validation');

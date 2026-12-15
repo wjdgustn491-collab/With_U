@@ -30,6 +30,7 @@ test('only field surveys and the selected device contribute; area and soil do no
   const s=B.summarize(w,'2026-09-01','2026-09-30','pi5-monitor-01');assert.ok(s.tree.annual>0);
   assert.equal(B.summarize(w,'2026-09-01','2026-09-30','pi5-monitor-02').tree,null);
   assert.equal(B.summarize(w,'2026-01-01','2026-08-31','pi5-monitor-01').tree,null);
+  {const pg={...group,preset:'pine-central',density:470,bef:1.41,r:.25,cf:.5};const sv=B.survey({source:'field',device:'pi5-monitor-01',dates:['2025-09-01','2026-09-01'],groups:[pg,group]});assert.equal(sv.groups[0].preset,'pine-central');assert.equal(sv.groups[1].preset,undefined);const fake=B.survey({source:'field',device:'pi5-monitor-01',dates:['2025-09-01','2026-09-01'],groups:[{...pg,bef:2}]});assert.equal(fake.groups[0].preset,undefined);const ww=empty();ww.surveys=[sv];const t=B.summarize(ww,'2026-01-01','2026-12-31','pi5-monitor-01').tree;assert.deepEqual(t.basis,{national:1,generic:1});}
   assert.throws(()=>B.survey({...w.surveys[0],source:'draft'}));assert.equal(w.surveys[0].area,undefined);
 });
 test('report snapshots survive edits and reject simulation and cross-company contamination',()=>{

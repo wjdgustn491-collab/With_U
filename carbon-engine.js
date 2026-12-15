@@ -1,6 +1,21 @@
 (function(root){
   'use strict';
   const ratio=44/12;
+  // 국가고유 탄소배출계수 (국립산림과학원 연구 결과). density는 g/cm³(=t/m³), 화면에는 kg/m³로 넣는다.
+  // 탄소전환계수는 IPCC 기본값 0.5. 형수 F는 국가계수가 아니므로 공통 근사값을 유지한다.
+  const SPECIES_PRESETS=[
+    {id:'pine-central',name:'소나무 (중부지방)',density:0.470,bef:1.410,r:0.250,source:'국립산림과학원 소나무 국가고유계수 (Son et al., 2013)'},
+    {id:'pine-gangwon',name:'소나무 (강원지방)',density:0.420,bef:1.480,r:0.260,source:'국립산림과학원 소나무 국가고유계수 (Son et al., 2013)'},
+    {id:'pine-all',name:'소나무 (지역 통합)',density:0.445,bef:1.445,r:0.255,source:'국립산림과학원 소나무 국가고유계수 (Son et al., 2013)'},
+    {id:'robinia',name:'아까시나무',density:0.64,bef:1.47,r:0.48,source:'국내 활엽수종 탄소배출계수 개발 (한국기후변화학회지)'},
+    {id:'betula',name:'자작나무',density:0.55,bef:1.30,r:0.29,source:'국내 활엽수종 탄소배출계수 개발 (한국기후변화학회지)'},
+    {id:'liriodendron',name:'백합나무',density:0.46,bef:1.24,r:0.23,source:'국내 활엽수종 탄소배출계수 개발 (한국기후변화학회지)'},
+    {id:'castanopsis',name:'구실잣밤나무',density:0.583,bef:1.386,r:0.454,source:'난대지역 주요 4개 수종 탄소배출계수 (한국산림과학회지, 2014)'},
+    {id:'camellia',name:'동백나무',density:0.657,bef:2.621,r:0.356,source:'난대지역 주요 4개 수종 탄소배출계수 (한국산림과학회지, 2014)'},
+    {id:'quercus-acuta',name:'붉가시나무',density:0.833,bef:1.701,r:0.191,source:'난대지역 주요 4개 수종 탄소배출계수 (한국산림과학회지, 2014)'},
+    {id:'quercus-glauca',name:'종가시나무',density:0.763,bef:2.123,r:0.299,source:'난대지역 주요 4개 수종 탄소배출계수 (한국산림과학회지, 2014)'}
+  ].map(x=>Object.freeze({...x,cf:0.5}));
+  function preset(id){return SPECIES_PRESETS.find(x=>x.id===id)||null;}
   function number(v,min,max,label){
     if(v===null||v===undefined||String(v).trim()===''||!Number.isFinite(Number(v))||Number(v)<min||Number(v)>max)throw Error(label+' 값을 확인하세요.');
     return Number(v);
@@ -42,5 +57,5 @@
     for(const [k,min,max] of [['soil_temperature',-40,80],['soil_moisture',0,100],['soil_ec',0,200000],['soil_ph',0,14]])out[k]=record[k]==null?null:number(record[k],min,max,k);
     return out;
   }
-  const api={number,tree,years,polygon,sensor};if(typeof module!=='undefined')module.exports=api;else root.CarbonEngine=api;
+  const api={number,tree,years,polygon,sensor,SPECIES_PRESETS,preset};if(typeof module!=='undefined')module.exports=api;else root.CarbonEngine=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

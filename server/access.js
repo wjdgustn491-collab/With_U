@@ -12,10 +12,12 @@ function originCheck(req){if(['GET','HEAD'].includes(req.method))return;const or
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 function sessionToken(req){const value=/(?:^|;\s*)withu_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'');return value?.[1]||'';}
 async function session(req){const token=sessionToken(req);if(!token)throw fail(401,'로그인해 주세요.');const rows=await db('withu_sessions','GET',undefined,{token_hash:'eq.'+hash(token),expires_at:'gt.'+new Date().toISOString(),select:'account_id',limit:'1'});if(!rows.length)throw fail(401,'로그인이 만료되었습니다. 다시 로그인해 주세요.');const users=await db('withu_accounts','GET',undefined,{id:'eq.'+rows[0].account_id,select:'id,username,role,company_id',limit:'1'});if(!users.length)throw fail(401,'로그인해 주세요.');return users[0];}
+const MEMBER_ROLES=['company','landowner'];
+function isMember(user){return MEMBER_ROLES.includes(user?.role);}
 async function admin(req){const user=await session(req);if(user.role!=='admin')throw fail(403,'관리자만 사용할 수 있습니다.');return user;}
 function allowed(){return (process.env.WITHU_ALLOWED_DEVICE_IDS||'pi5-monitor-01').split(',').map(v=>v.trim()).filter(v=>/^[A-Za-z0-9_-]{1,64}$/.test(v));}
 async function devices(user){if(user.role==='admin')return allowed();const rows=await db('company_devices','GET',undefined,{company_id:'eq.'+user.company_id,select:'device_id'});return rows.map(r=>r.device_id).filter(d=>allowed().includes(d));}
-async function deviceAccess(req,device,adminOnly=false){const user=adminOnly?await admin(req):await session(req);if(!(await devices(user)).includes(device))throw fail(403,'이 기업에 연결되지 않은 장치입니다.');return user;}
+async function deviceAccess(req,device,adminOnly=false){const user=adminOnly?await admin(req):await session(req);if(!(await devices(user)).includes(device))throw fail(403,'이 계정에 연결되지 않은 장치입니다.');return user;}
 function finishError(res,error){return res.status(error.status||502).json({error:error.status?error.message:'서버 요청에 실패했습니다.'});}
 function cookie(res,token){res.setHeader('Set-Cookie','withu_session='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+(token?'28800':'0'));}
-module.exports={db,fail,originCheck,hash,sessionToken,session,admin,allowed,devices,deviceAccess,finishError,cookie};
+module.exports={MEMBER_ROLES,isMember,db,fail,originCheck,hash,sessionToken,session,admin,allowed,devices,deviceAccess,finishError,cookie};

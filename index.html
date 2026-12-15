@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Forest-in 기업용 탄소배출권 및 지속가능경영 리포트 워크스페이스">
+  <meta name="description" content="Forest-in 기업용 탄소 크레딧 및 지속가능경영 리포트 워크스페이스">
   <title>Forest-in | Carbon workspace</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2311352a'/%3E%3Cpath d='M21 47V17h25M21 31h19' fill='none' stroke='%23d7f0d0' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
@@ -30,6 +30,7 @@
   <script src="business-engine.js" defer></script>
   <script src="auth-client.js" defer></script>
   <script src="workspace.js" defer></script>
+  <script src="landowner.js" defer></script>
 <style>.top-nav .admin-nav{font-size:14px;font-weight:700;padding:12px 8px;white-space:nowrap;color:#176b70}.top-nav .admin-nav:hover{text-decoration:underline}@media(max-width:820px){.top-nav .admin-nav{min-height:48px;padding:15px 3px}}</style></head>
 <body>
   <header class="site-header" id="site-header">
@@ -37,10 +38,12 @@
       <span class="brand-mark">F</span><span><strong>Forest-in</strong><small>CARBON WORKSPACE</small></span>
     </button><span id="header-account" class="brand-account" hidden></span></div>
     <nav class="top-nav" id="workspace-nav" aria-label="주요 메뉴" hidden>
-      <button type="button" data-page="dashboard" class="active" onclick="navigate('dashboard')">대시보드</button>
-      <button type="button" data-page="credits" onclick="navigate('credits')">탄소 배출권</button>
-      <button type="button" data-page="reports" onclick="navigate('reports')">지속가능경영 리포트</button>
-    <button type="button" data-page="data" onclick="navigate('data')">기업 데이터 입력</button>
+      <button type="button" data-page="landowner" data-role="landowner" onclick="navigate('landowner')">내 녹지</button>
+      <button type="button" data-page="dashboard" data-role="company" class="active" onclick="navigate('dashboard')">대시보드</button>
+      <button type="button" data-page="credits" data-role="company" onclick="navigate('credits')">탄소 크레딧</button>
+      <button type="button" data-page="reports" data-role="company" onclick="navigate('reports')">지속가능경영 리포트</button>
+    <button type="button" data-page="data" data-role="company" onclick="navigate('data')">기업 데이터 입력</button>
+    <a class="admin-nav" href="admin.html" data-role="member">현장 관리</a>
     <button type="button" id="account-logout" hidden>로그아웃</button></nav>
     <button class="header-cta login-cta" type="button" id="account-login">로그인</button>
     <button class="header-cta" type="button" id="report-export" onclick="openReportExport()" hidden>리포트 내보내기 ↗</button>
@@ -61,13 +64,13 @@
         <div class="section-head"><div><span class="eyebrow">OUR PLATFORM</span><h2 id="platform-title">환경 데이터를 모으고, 성과를 기록하는 공간</h2><p>배출 기록부터 현장 정보와 보고서까지, 기업의 탄소 관리 흐름을 함께합니다.</p></div></div>
         <div class="landing-features">
           <article><span class="landing-number">01</span><h3>기업 탄소 데이터 관리</h3><p>직접 산정한 배출량 또는 활동량과 배출계수를 등록하고, 보고 기간별 배출 현황과 근거자료를 관리합니다.</p><span class="landing-detail">배출 기록 · 기간별 대시보드</span></article>
-          <article><span class="landing-number">02</span><h3>사업장 환경과 녹지 기록</h3><p>기업에 연결된 장치의 센서 정보를 확인하고, 관리자가 등록한 현장 수목 조사로 연평균 탄소 저장량 변화를 살펴봅니다.</p><span class="landing-detail">현장 센서 · 수목 조사 자료</span></article>
-          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소배출권의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 지속가능경영 리포트로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
+          <article><span class="landing-number">02</span><h3>사업장 환경과 녹지 기록</h3><p>기업에 연결된 장치의 센서 정보를 확인하고, 현장 관리에서 등록한 수목 조사로 연평균 탄소 저장량 변화를 살펴봅니다.</p><span class="landing-detail">현장 센서 · 수목 조사 자료</span></article>
+          <article><span class="landing-number">03</span><h3>크레딧과 리포트 관리</h3><p>탄소 크레딧의 입고·소각·이전 기록을 구분해 관리하고, 기업 자료를 지속가능경영 리포트로 정리해 내보냅니다.</p><span class="landing-detail">크레딧 기록 · DOC · CSV · PDF</span></article>
         </div>
       </section>
       <section class="landing-workflow" aria-labelledby="workflow-title">
         <span class="eyebrow">GET STARTED</span><h2 id="workflow-title">우리 기업의 기록부터 시작하세요.</h2>
-        <ol><li><strong>기업 계정 만들기</strong><p>기업명과 사업장·보고 경계를 등록합니다.</p></li><li><strong>자료 입력하고 관리하기</strong><p>배출·크레딧 자료를 입력하고 연결된 현장 정보를 확인합니다.</p></li><li><strong>리포트로 정리하기</strong><p>보고 기간을 선택해 자료를 정리하고 보고서를 저장·내보냅니다.</p></li></ol>
+        <ol><li><strong>계정 만들기</strong><p>기업은 사업장·보고 경계를, 지주는 녹지 위치를 등록합니다.</p></li><li><strong>자료 입력하고 관리하기</strong><p>배출·크레딧 자료를 입력하고 연결된 현장 정보를 확인합니다.</p></li><li><strong>리포트로 정리하기</strong><p>보고 기간을 선택해 자료를 정리하고 보고서를 저장·내보냅니다.</p></li></ol>
       </section>
     </section>
     <section class="page" id="dashboard" aria-labelledby="dashboard-title" hidden>
@@ -83,14 +86,26 @@
       </div>
       <section class="business-panel"><h2>선택 장치 주변 토양 환경</h2><p id="sensor-status">조회 전</p><label class="soil-device-label">연결 장치 선택<select id="soil-device"></select></label><div id="device-sensors" class="sensor-summary"></div><p>토양·녹지 면적의 탄소 산정은 현재 MVP 범위에 포함하지 않습니다.</p></section>
       <div class="dashboard-actions">
-        <article class="action-panel"><div><span class="eyebrow">CREDIT BALANCE</span><h2>현재 사용 가능한<br>크레딧을 확인하세요.</h2><p>보유, 소각 등록, 이전 완료 수량을 구분해서 봅니다.</p></div><button class="action-link" type="button" onclick="navigate('credits')">탄소배출권 보기 →</button></article>
+        <article class="action-panel"><div><span class="eyebrow">CREDIT BALANCE</span><h2>현재 사용 가능한<br>크레딧을 확인하세요.</h2><p>보유, 소각 등록, 이전 완료 수량을 구분해서 봅니다.</p></div><button class="action-link" type="button" onclick="navigate('credits')">탄소 크레딧 보기 →</button></article>
         <article class="summary-card"><h2>보고서 준비 상태</h2><ul class="summary-list"><li><span>배출 자료</span><b id="emission-count">—</b></li><li><span>보고 범위</span><b id="company-boundary">—</b></li><li><span>내보내기 형식</span><b>DOC · CSV · PDF</b></li></ul><button class="action-link" style="margin-top:13px;background:#12382c;color:#fff" type="button" onclick="navigate('reports')">리포트 열기 →</button></article>
       </div>
     </section>
 
+    <section class="page" id="landowner" aria-labelledby="landowner-title" hidden>
+      <div class="intro"><div><span class="eyebrow">MY GREEN SPACE</span><h1 id="landowner-title">내 녹지 현황</h1><p>연결된 장치의 현장 조사와 토양 센서로 내 녹지의 상태와 탄소 흡수 추정치를 확인합니다.</p></div><span class="asof" id="land-status">불러오는 중</span></div>
+      <section class="business-panel land-bar" aria-label="장치 선택"><label>내 녹지 장치<select id="land-device"></select></label><div class="workspace-wide workspace-actions"><a class="land-link" href="admin.html">현장 관리 열기 →</a><button type="button" id="land-refresh">다시 불러오기</button></div></section>
+      <div class="metric-grid land-metrics">
+        <article class="metric"><div class="metric-label"><span>탄소 흡수 추정치</span></div><div class="metric-value"><span id="land-annual">—</span> <small>tCO₂/년</small></div><p class="metric-note" id="land-annual-note">현장 수목 조사 등록 필요</p></article>
+        <article class="metric"><div class="metric-label"><span>현재 수목 탄소 저장량</span></div><div class="metric-value"><span id="land-stock">—</span> <small>tCO₂</small></div><p class="metric-note" id="land-basis">조사 자료 없음</p></article>
+        <article class="metric"><div class="metric-label"><span>연결된 기업</span></div><div class="metric-value land-partner" id="land-partner">—</div><p class="metric-note">운영자가 같은 장치에 연결한 기업입니다.</p></article>
+      </div>
+      <section class="business-panel"><h2>토양 상태</h2><p id="land-sensor-status">조회 전</p><div id="land-sensors" class="sensor-summary"></div></section>
+      <section class="business-panel land-bio"><h2>생물다양성 기록 <span class="badge">준비 중</span></h2><p>생태 카메라로 관찰한 동물 종 수와 관찰 횟수를 이곳에 보여줄 예정입니다. 멸종위기종이 관찰되더라도 정확한 위치는 공개하지 않습니다.</p></section>
+      <p class="credit-note">흡수 추정치는 현장 조사와 국가고유계수(또는 공통 근사값)로 계산한 값이며, 산림청 인증을 받은 크레딧이 아닙니다. 크레딧으로 인정받으려면 산림탄소상쇄 등록과 제3자 검증이 필요합니다.</p>
+    </section>
     <section class="page" id="credits" aria-labelledby="credits-title" hidden>
       <article class="credit-overview"><span class="eyebrow">CARBON CREDIT BALANCE</span><h1 id="credits-title">보유 크레딧,<br>명확하게 관리합니다.</h1><p>크레딧 수량은 실제 배출량과 상계하지 않고, 상태별로 분리해 지속가능경영 리포트에 바로 활용할 수 있습니다.</p><div class="credit-major"><b data-value="holding">—</b><span>tCO₂e</span><small>현재 보유</small></div></article>
-      <div class="status-grid" aria-label="탄소배출권 상태">
+      <div class="status-grid" aria-label="탄소 크레딧 상태">
         <article class="status-card available"><span class="status-label">보유</span><strong><span data-value="holding">—</span> <small>tCO₂e</small></strong><p>활용 전 잔여 크레딧</p></article>
         <article class="status-card"><span class="status-label">소각 등록</span><strong><span data-value="retired">—</span> <small>tCO₂e</small></strong><p>소각 증빙 참조 등록</p></article>
         <article class="status-card"><span class="status-label">이전 완료</span><strong><span data-value="transferred">—</span> <small>tCO₂e</small></strong><p>이전 이력 보관</p></article>
@@ -100,7 +115,7 @@
       <div id="credit-ledger" class="business-table"></div>
       <p class="credit-note">보고 유의: 보유·소각·이전 수량은 실제 배출량과 합산하거나 순배출량으로 표기하지 않습니다. 외부 공개 전에는 원장, 소각 증빙, 적용 기준을 확인하세요.</p>
       <section id="green-sample" class="green-sample" aria-labelledby="green-sample-title">
-        <div class="section-head"><div><h2 id="green-sample-title">녹지를 지키기 위한 활동 예시</h2><p>탄소배출권과 함께 관리할 수 있는 현장 보전 활동의 샘플입니다. 실제 운영 시에는 대상지·기간·기록 기준을 정해 적용합니다.</p></div><span class="badge">SAMPLE</span></div>
+        <div class="section-head"><div><h2 id="green-sample-title">녹지를 지키기 위한 활동 예시</h2><p>탄소 크레딧과 함께 관리할 수 있는 현장 보전 활동의 샘플입니다. 실제 운영 시에는 대상지·기간·기록 기준을 정해 적용합니다.</p></div><span class="badge">SAMPLE</span></div>
         <div class="sample-grid">
           <article class="sample-card"><span class="sample-number">01</span><h3>유휴부지 녹지 조성</h3><p>유휴 공간에 지역 환경에 맞는 수목과 초화를 식재하고, 식재 면적과 관리 현황을 지속적으로 기록합니다.</p><span class="sample-proof">기록 예시 · 식재 도면 · 현장 사진</span></article>
           <article class="sample-card"><span class="sample-number">02</span><h3>하천변·공원 식생 복원</h3><p>훼손된 수변과 공원 가장자리의 식생을 보완해 녹지 연결성을 높이고, 계절별 변화 상태를 점검합니다.</p><span class="sample-proof">기록 예시 · 구역 지도 · 점검 일지</span></article>
@@ -127,9 +142,9 @@
       <div class="workspace-wide workspace-actions"><button type="button" onclick="navigate('data')">기업·탄소 데이터 등록</button><button type="button" id="refresh-device">선택 장치 센서 조회</button><span id="device-connection">기업 로그인 전</span></div>
       <p class="workspace-wide mode-banner" id="data-mode" role="status"></p>
     </section>
-<p id="account-info"></p><div id="auth-required" class="business-panel"><h2>기업 로그인</h2><p>회원가입 시 기업명과 사업장·보고 경계를 등록합니다. 로그인 후 탄소 자료를 입력할 수 있습니다.</p><button type="button" onclick="WithUAuth.open()">로그인 / 회원가입</button></div><div id="company-content" hidden>
+<p id="account-info"></p><div id="auth-required" class="business-panel"><h2>기업 로그인</h2><p>회원가입 시 계정 종류(기업 · 지주)와 이름, 위치를 등록합니다. 기업은 로그인 후 탄소 자료를 입력할 수 있습니다.</p><button type="button" onclick="WithUAuth.open()">로그인 / 회원가입</button></div><div id="company-content" hidden>
       <div class="intro"><div><span class="eyebrow">COMPANY DATA</span><h1 id="data-title">기업 탄소 데이터 입력</h1><p>실제 배출 자료와 크레딧 기록을 등록하고 대시보드·보고서에서 확인합니다.</p></div></div>
-      <section class="business-panel"><h2>기업 자료 저장</h2><p>장치는 관리자가 기업에 연결합니다. 수정 자료와 보고서는 서버 저장 버튼으로 이 기업 계정에 저장하세요.</p><div class="workspace-actions"><button type="button" id="load-server">서버 자료 다시 불러오기</button><button type="button" id="save-server">기업 자료 서버 저장</button><button type="button" id="connect-server">연결 장치 새로고침</button></div><p id="storage-status">서버 조회 전</p></section>
+      <section class="business-panel"><h2>기업 자료 저장</h2><p>장치는 운영자가 기업에 연결합니다. 수정 자료와 보고서는 서버 저장 버튼으로 이 기업 계정에 저장하세요.</p><div class="workspace-actions"><button type="button" id="load-server">서버 자료 다시 불러오기</button><button type="button" id="save-server">기업 자료 서버 저장</button><button type="button" id="connect-server">연결 장치 새로고침</button></div><p id="storage-status">서버 조회 전</p></section>
       <section class="business-panel"><h2>탄소 배출 자료 등록</h2><p>귀속일이 선택 기간에 해당하는 기록을 합산합니다. 사용량 방식은 활동량 × 계수(kgCO₂e/단위) ÷ 1,000입니다. 적용한 계수의 출처·연도를 직접 기록하세요.</p>
         <form id="emission-form" class="business-form">
           <label>귀속일<input name="date" type="date" required></label><label>배출 범위<select name="scope"><option value="1">Scope 1 · 직접 배출</option><option value="2">Scope 2 · 구매 전력·열 등</option><option value="3">Scope 3 · 기타 간접 배출</option></select></label>
@@ -143,7 +158,7 @@
       <section class="business-panel"><h2>크레딧 기록 등록</h2><p>입고·소각·이전 기록을 같은 등록부와 일련번호로 연결합니다. 입력한 자료는 자동 발행·외부 검증된 크레딧을 의미하지 않습니다.</p>
         <form id="credit-form" class="business-form"><label>기록일<input name="date" type="date" required></label><label>구분<select name="action"><option value="purchase">입고</option><option value="retire">소각</option><option value="transfer">이전</option></select></label><label>등록부·발행기관<input name="registry" maxlength="120" required></label><label>동일 크레딧의 일련번호<input name="serial" maxlength="160" required></label><label>수량 (tCO₂e)<input name="quantity" type="number" min="0.000001" max="1000000000" step="any" required></label><label>근거자료 참조<input name="evidence" maxlength="500" placeholder="거래·소각 증빙 번호 또는 자료명" required></label><div class="workspace-wide workspace-actions"><button class="primary" type="submit">크레딧 기록 저장</button><button type="button" id="reset-credit">입력 초기화</button></div></form><div id="credit-records" class="business-table"></div>
       </section>
-      <section class="business-panel"><h2>관리자 등록 수목 조사 자료</h2><p>관리자가 이 기업의 연결 장치에 등록한 현장 조사 자료입니다. 기업은 조회할 수 있으며 수목 입력과 장치 관리는 관리자 화면에서 진행합니다.</p><div id="survey-records" class="business-table"></div></section>
+      <section class="business-panel"><h2>등록된 수목 조사 자료</h2><p>이 기업에 연결된 장치에 등록된 현장 조사 자료입니다. 수목 입력과 장치 위치 설정은 상단의 현장 관리에서 진행합니다.</p><div id="survey-records" class="business-table"></div></section>
       <section class="business-panel"><h2>자료 백업</h2><p>현재 기업의 입력 기록과 저장한 보고서를 JSON 파일로 보관·복원합니다. 회원 비밀번호는 저장 파일에 포함되지 않습니다.</p><div class="workspace-actions"><button type="button" id="backup-company">기업 자료 내려받기</button><label class="row-action">기업 자료 파일 가져오기<input id="restore-company" type="file" accept="application/json,.json"></label></div></section>
     </div></section>
   </main>

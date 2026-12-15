@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const handler=require('./green-area.js');require('../server/access').admin=async()=>({role:'admin'});
+const handler=require('./green-area.js');require('../server/access').session=async()=>({role:'landowner',company_id:'L1'});
 function response(){return {code:0,body:null,setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};}
 (async()=>{
   assert.equal((await handler({method:'POST',query:{}},response())).code,405);

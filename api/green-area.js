@@ -3,7 +3,7 @@ const A=require('../server/access');
 module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','no-store');
   if(req.method!=='GET')return res.status(405).json({error:'GET 요청만 지원합니다.'});
-  try{await A.admin(req);}catch(e){return A.finishError(res,e);}
+  try{await A.session(req);}catch(e){return A.finishError(res,e);}
   const lat=Number(req.query?.lat),lon=Number(req.query?.lon);
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)
     return res.status(400).json({error:'유효한 위도·경도가 필요합니다.'});
