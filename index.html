@@ -132,9 +132,43 @@
     </section>
 
     <section class="page" id="reports" aria-labelledby="reports-title" hidden>
-      <div class="intro"><div><span class="eyebrow">EXPORT READY</span><h1 id="reports-title">탄소경영 보고서</h1><p>아래 질문에 답하면 원청사·거래처 제출용 1~2쪽 탄소경영 보고서가 만들어집니다. 배출·크레딧·녹지 자료는 입력해 둔 기록에서 자동으로 채워집니다.</p></div><span class="asof">DOC · CSV · PDF 지원</span></div>
+      <div class="intro"><div><span class="eyebrow">EXPORT READY</span><h1 id="reports-title">탄소경영 보고서</h1><p>기업 데이터 입력에 넣어 둔 기록과 정보로 원청사·거래처 제출용 2쪽 탄소경영 보고서를 만듭니다. 기간을 고르고 저장하거나 내려받으세요.</p></div><span class="asof">DOC · CSV · PDF 지원</span></div>
+      <div class="report-source business-panel"><div><b>보고서는 입력해 둔 자료로 자동으로 만들어집니다.</b><p id="report-source-text">배출·크레딧 기록과 보고서 정보(회사 소개·목표·활동)를 모아 2쪽 보고서를 만듭니다.</p></div><button type="button" class="action-link" onclick="navigate('data')">기업 데이터 입력에서 고치기 →</button></div>
+      <div class="report-shell">
+        <aside class="report-settings"><h2>보고서 설정</h2><p>보고 기간을 고르면 화면과 다운로드 내용이 함께 바뀝니다.</p><label for="report-period">보고 기간</label><select id="report-period"><option value="custom">현재 선택 기간</option><option value="q1">시작 연도 1분기</option><option value="q2">시작 연도 2분기</option><option value="q3">시작 연도 3분기</option><option value="q4">시작 연도 4분기</option><option value="annual">시작 연도 연간</option></select><div class="download-actions"><button type="button" id="save-report" class="download-primary">보고서 저장</button><button class="download-primary" type="button" onclick="downloadReport('doc')">DOC 다운로드</button><button class="download-secondary" type="button" onclick="downloadReport('csv')">CSV 다운로드</button><button class="download-secondary" type="button" onclick="printReport()">PDF로 저장 / 인쇄</button></div><p class="report-side-note">선택한 데이터 모드와 입력 근거가 보고서에 함께 표시됩니다. 저장한 보고서는 생성 당시의 자료를 보관합니다.</p></aside>
+        <article class="report-paper" id="report-paper" aria-live="polite"></article>
+      </div>
+      <section class="business-panel" id="report-history"><h2>저장한 보고서</h2><button type="button" class="row-action" id="live-report">현재 자료로 보기</button><div id="report-list" class="report-list"></div></section>
+    </section>
+    <section class="page" id="data" aria-labelledby="data-title" hidden>
+    <section class="workspace-bar" aria-label="기업과 데이터 선택">
+      
+      <label>측정 장치<select id="workspace-device"><option value="">선택 안 함 · 예시 데이터</option></select></label>
+      <label>보고 시작일<input id="period-start" type="date" required></label>
+      <label>보고 종료일<input id="period-end" type="date" required></label>
+      <div class="workspace-wide workspace-actions"><button type="button" onclick="navigate('data')">기업·탄소 데이터 등록</button><span id="device-connection">기업 로그인 전</span></div>
+      <p class="workspace-wide mode-banner" id="data-mode" role="status"></p>
+    </section>
+<p id="account-info"></p><div id="auth-required" class="business-panel"><h2>기업 로그인</h2><p>회원가입 시 계정 종류(기업 · 지주)와 이름, 위치를 등록합니다. 기업은 로그인 후 탄소 자료를 입력할 수 있습니다.</p><button type="button" onclick="WithUAuth.open()">로그인 / 회원가입</button></div><div id="company-content" hidden>
+      <div class="intro"><div><span class="eyebrow">COMPANY DATA</span><h1 id="data-title">기업 탄소 데이터 입력</h1><p>실제 배출 자료와 크레딧 기록을 등록하고 대시보드·보고서에서 확인합니다.</p></div></div>
+      <section class="business-panel"><h2>기업 자료 저장</h2><p>장치는 운영자가 기업에 연결합니다. 수정 자료와 보고서는 서버 저장 버튼으로 이 기업 계정에 저장하세요.</p><div class="workspace-actions"><button type="button" id="load-server">서버 자료 다시 불러오기</button><button type="button" id="save-server">기업 자료 서버 저장</button><button type="button" id="connect-server">연결 장치 새로고침</button></div><p id="storage-status">서버 조회 전</p></section>
+      <div class="data-pair">
+      <section class="business-panel"><h2>탄소 배출 자료 등록</h2><p>귀속일이 선택 기간에 해당하는 기록을 합산합니다. 사용량 방식은 활동량 × 계수(kgCO₂e/단위) ÷ 1,000입니다. 적용한 계수의 출처·연도를 직접 기록하세요.</p>
+        <form id="emission-form" class="business-form">
+          <label>귀속일<input name="date" type="date" required></label><label>배출 범위<select name="scope"><option value="1">Scope 1 · 직접 배출</option><option value="2">Scope 2 · 구매 전력·열 등</option><option value="3">Scope 3 · 기타 간접 배출</option></select></label>
+          <label>배출원<input name="source" maxlength="200" placeholder="예: 제1공장 전력" required></label><label>입력 방식<select name="method" id="emission-method"><option value="direct">산정한 배출량 직접 입력</option><option value="activity">활동량과 배출계수 입력</option></select></label>
+          <label id="direct-fields">배출량 (tCO₂e)<input name="amount" type="number" min="0" max="1000000000" step="any" required></label>
+          <fieldset class="workspace-wide business-form" id="activity-fields" hidden><legend>활동량 기반 산정</legend><label>활동량<input name="quantity" type="number" min="0" max="1000000000000" step="any"></label><label>활동량 단위<input name="unit" maxlength="40" placeholder="예: kWh, L, kg"></label><label>배출계수 (kgCO₂e/활동량 단위)<input name="factor" type="number" min="0" max="1000000" step="any"></label><label>계수 출처·연도<input name="factorSource" maxlength="500" placeholder="발행 기관, 자료명, 적용 연도"></label></fieldset>
+          <label class="workspace-wide">근거자료 참조<input name="evidence" maxlength="500" placeholder="고지서 번호, 파일명 또는 자료 URL" required></label>
+          <div class="workspace-wide workspace-actions"><button class="primary" type="submit">배출 기록 저장</button><button type="button" id="reset-emission">입력 초기화</button></div>
+        </form><div id="emission-preview" class="workspace-notice"></div><div id="emission-records" class="business-table"></div>
+      </section>
+      <section class="business-panel"><h2>크레딧 기록 등록</h2><p>입고·소각·이전 기록을 같은 등록부와 일련번호로 연결합니다. 입력한 자료는 자동 발행·외부 검증된 크레딧을 의미하지 않습니다.</p>
+        <form id="credit-form" class="business-form"><label>기록일<input name="date" type="date" required></label><label>구분<select name="action"><option value="purchase">입고</option><option value="retire">소각</option><option value="transfer">이전</option></select></label><label>등록부·발행기관<input name="registry" maxlength="120" required></label><label>동일 크레딧의 일련번호<input name="serial" maxlength="160" required></label><label>수량 (tCO₂e)<input name="quantity" type="number" min="0.000001" max="1000000000" step="any" required></label><label>근거자료 참조<input name="evidence" maxlength="500" placeholder="거래·소각 증빙 번호 또는 자료명" required></label><div class="workspace-wide workspace-actions"><button class="primary" type="submit">크레딧 기록 저장</button><button type="button" id="reset-credit">입력 초기화</button></div></form><div id="credit-records" class="business-table"></div>
+      </section>
+      </div>
       <form id="profile-form" class="business-panel report-input" novalidate>
-        <div class="section-head"><div><span class="eyebrow">STEP 1 · 보고서 작성 정보</span><h2>보고서에 들어갈 내용을 알려주세요</h2><p>모르는 칸은 비워도 됩니다. 비운 항목은 보고서에 '미입력'으로 표시됩니다. 저장 후 '기업 자료 서버 저장'을 눌러야 다른 컴퓨터에서도 보입니다.</p></div></div>
+        <div class="section-head"><div><span class="eyebrow">REPORT INFO</span><h2>보고서에 들어갈 회사 정보와 활동</h2><p>보고서의 회사 소개·목표·활동 문장이 됩니다. 모르는 칸은 비워도 되고, 비운 항목은 보고서에 '미입력'으로 표시됩니다. 저장 후 '기업 자료 서버 저장'을 눌러야 다른 컴퓨터에서도 보입니다.</p></div></div>
         <fieldset class="report-q"><legend>1. 우리 회사 소개</legend><div class="business-form">
           <label>업종<input name="industry" maxlength="100" placeholder="예: 자동차 부품 제조"></label>
           <label>주요 제품·서비스<input name="products" maxlength="200" placeholder="예: 브레이크 패드, 금속 가공품"></label>
@@ -165,37 +199,6 @@
         <fieldset class="report-q"><legend>6. 앞으로의 계획</legend><label class="workspace-wide">내년 이후 계획<textarea name="plan" maxlength="1000" rows="3" placeholder="예: 2027년 태양광 100kW 설치 검토, 공장 남측 유휴부지 녹지 조성"></textarea></label></fieldset>
         <div class="workspace-actions"><button type="submit" class="primary">보고서 정보 저장</button><span id="profile-status"></span></div>
       </form>
-      <div class="report-shell">
-        <aside class="report-settings"><h2>보고서 설정</h2><p>보고 기간을 고르면 화면과 다운로드 내용이 함께 바뀝니다.</p><label for="report-period">보고 기간</label><select id="report-period"><option value="custom">현재 선택 기간</option><option value="q1">시작 연도 1분기</option><option value="q2">시작 연도 2분기</option><option value="q3">시작 연도 3분기</option><option value="q4">시작 연도 4분기</option><option value="annual">시작 연도 연간</option></select><div class="download-actions"><button type="button" id="save-report" class="download-primary">보고서 저장</button><button class="download-primary" type="button" onclick="downloadReport('doc')">DOC 다운로드</button><button class="download-secondary" type="button" onclick="downloadReport('csv')">CSV 다운로드</button><button class="download-secondary" type="button" onclick="printReport()">PDF로 저장 / 인쇄</button></div><p class="report-side-note">선택한 데이터 모드와 입력 근거가 보고서에 함께 표시됩니다. 저장한 보고서는 생성 당시의 자료를 보관합니다.</p></aside>
-        <article class="report-paper" id="report-paper" aria-live="polite"></article>
-      </div>
-      <section class="business-panel" id="report-history"><h2>저장한 보고서</h2><button type="button" class="row-action" id="live-report">현재 자료로 보기</button><div id="report-list" class="report-list"></div></section>
-    </section>
-    <section class="page" id="data" aria-labelledby="data-title" hidden>
-    <section class="workspace-bar" aria-label="기업과 데이터 선택">
-      
-      <label>측정 장치<select id="workspace-device"><option value="">선택 안 함 · 예시 데이터</option></select></label>
-      <label>보고 시작일<input id="period-start" type="date" required></label>
-      <label>보고 종료일<input id="period-end" type="date" required></label>
-      <div class="workspace-wide workspace-actions"><button type="button" onclick="navigate('data')">기업·탄소 데이터 등록</button><span id="device-connection">기업 로그인 전</span></div>
-      <p class="workspace-wide mode-banner" id="data-mode" role="status"></p>
-    </section>
-<p id="account-info"></p><div id="auth-required" class="business-panel"><h2>기업 로그인</h2><p>회원가입 시 계정 종류(기업 · 지주)와 이름, 위치를 등록합니다. 기업은 로그인 후 탄소 자료를 입력할 수 있습니다.</p><button type="button" onclick="WithUAuth.open()">로그인 / 회원가입</button></div><div id="company-content" hidden>
-      <div class="intro"><div><span class="eyebrow">COMPANY DATA</span><h1 id="data-title">기업 탄소 데이터 입력</h1><p>실제 배출 자료와 크레딧 기록을 등록하고 대시보드·보고서에서 확인합니다.</p></div></div>
-      <section class="business-panel"><h2>기업 자료 저장</h2><p>장치는 운영자가 기업에 연결합니다. 수정 자료와 보고서는 서버 저장 버튼으로 이 기업 계정에 저장하세요.</p><div class="workspace-actions"><button type="button" id="load-server">서버 자료 다시 불러오기</button><button type="button" id="save-server">기업 자료 서버 저장</button><button type="button" id="connect-server">연결 장치 새로고침</button></div><p id="storage-status">서버 조회 전</p></section>
-      <section class="business-panel"><h2>탄소 배출 자료 등록</h2><p>귀속일이 선택 기간에 해당하는 기록을 합산합니다. 사용량 방식은 활동량 × 계수(kgCO₂e/단위) ÷ 1,000입니다. 적용한 계수의 출처·연도를 직접 기록하세요.</p>
-        <form id="emission-form" class="business-form">
-          <label>귀속일<input name="date" type="date" required></label><label>배출 범위<select name="scope"><option value="1">Scope 1 · 직접 배출</option><option value="2">Scope 2 · 구매 전력·열 등</option><option value="3">Scope 3 · 기타 간접 배출</option></select></label>
-          <label>배출원<input name="source" maxlength="200" placeholder="예: 제1공장 전력" required></label><label>입력 방식<select name="method" id="emission-method"><option value="direct">산정한 배출량 직접 입력</option><option value="activity">활동량과 배출계수 입력</option></select></label>
-          <label id="direct-fields">배출량 (tCO₂e)<input name="amount" type="number" min="0" max="1000000000" step="any" required></label>
-          <fieldset class="workspace-wide business-form" id="activity-fields" hidden><legend>활동량 기반 산정</legend><label>활동량<input name="quantity" type="number" min="0" max="1000000000000" step="any"></label><label>활동량 단위<input name="unit" maxlength="40" placeholder="예: kWh, L, kg"></label><label>배출계수 (kgCO₂e/활동량 단위)<input name="factor" type="number" min="0" max="1000000" step="any"></label><label>계수 출처·연도<input name="factorSource" maxlength="500" placeholder="발행 기관, 자료명, 적용 연도"></label></fieldset>
-          <label class="workspace-wide">근거자료 참조<input name="evidence" maxlength="500" placeholder="고지서 번호, 파일명 또는 자료 URL" required></label>
-          <div class="workspace-wide workspace-actions"><button class="primary" type="submit">배출 기록 저장</button><button type="button" id="reset-emission">입력 초기화</button></div>
-        </form><div id="emission-preview" class="workspace-notice"></div><div id="emission-records" class="business-table"></div>
-      </section>
-      <section class="business-panel"><h2>크레딧 기록 등록</h2><p>입고·소각·이전 기록을 같은 등록부와 일련번호로 연결합니다. 입력한 자료는 자동 발행·외부 검증된 크레딧을 의미하지 않습니다.</p>
-        <form id="credit-form" class="business-form"><label>기록일<input name="date" type="date" required></label><label>구분<select name="action"><option value="purchase">입고</option><option value="retire">소각</option><option value="transfer">이전</option></select></label><label>등록부·발행기관<input name="registry" maxlength="120" required></label><label>동일 크레딧의 일련번호<input name="serial" maxlength="160" required></label><label>수량 (tCO₂e)<input name="quantity" type="number" min="0.000001" max="1000000000" step="any" required></label><label>근거자료 참조<input name="evidence" maxlength="500" placeholder="거래·소각 증빙 번호 또는 자료명" required></label><div class="workspace-wide workspace-actions"><button class="primary" type="submit">크레딧 기록 저장</button><button type="button" id="reset-credit">입력 초기화</button></div></form><div id="credit-records" class="business-table"></div>
-      </section>
       <section class="business-panel"><h2>등록된 수목 조사 자료</h2><p>이 기업에 연결된 장치에 등록된 현장 조사 자료입니다. 수목 입력과 장치 위치 설정은 상단의 현장 관리에서 진행합니다.</p><div id="survey-records" class="business-table"></div></section>
       <section class="business-panel" hidden><h2>자료 백업</h2><p>현재 기업의 입력 기록과 저장한 보고서를 JSON 파일로 보관·복원합니다. 회원 비밀번호는 저장 파일에 포함되지 않습니다.</p><div class="workspace-actions"><button type="button" id="backup-company">기업 자료 내려받기</button><label class="row-action">기업 자료 파일 가져오기<input id="restore-company" type="file" accept="application/json,.json"></label></div></section>
     </div></section>

@@ -54,7 +54,7 @@ function actions(edit,remove){const box=document.createElement('div');for(const 
 function mutateCollection(key,fn){const w=requireCompany();commit({...w,[key]:fn(w[key])});}
 function renderRecords(){
   const w=company();
-  table($('emission-records'),['귀속일','범위','배출원','배출량 (tCO₂e)','근거','관리'],(w?.emissions||[]).map(r=>[r.date,'Scope '+r.scope,r.source,format(r.amount),r.evidence,actions(()=>editEmission(r),()=>mutateCollection('emissions',rows=>rows.filter(v=>v.id!==r.id)))]));
+  table($('emission-records'),['귀속일','범위','배출원','tCO₂e','근거','관리'],(w?.emissions||[]).map(r=>[r.date,'Scope '+r.scope,r.source,format(r.amount),r.evidence,actions(()=>editEmission(r),()=>mutateCollection('emissions',rows=>rows.filter(v=>v.id!==r.id)))]));
   const creditRows=(w?.credits||[]).map(r=>[r.date,actionNames[r.action],r.registry+' / '+r.serial,format(r.quantity),r.evidence,actions(()=>editCredit(r),()=>mutateCollection('credits',rows=>rows.filter(v=>v.id!==r.id)))]);
   table($('credit-records'),['기록일','구분','등록부·일련번호','tCO₂e','근거','관리'],creditRows);
   table($('survey-records'),['장치','기준 조사','현재 조사','수종 그룹','관리'],(w?.surveys||[]).map(r=>[r.device,...r.dates,r.groups.length,'관리자 등록']));
@@ -81,7 +81,7 @@ function render(){
   $('emission-count').textContent=valid?s.count+'건 · 누락 범위 확인 필요':'예시 2건';$('company-boundary').textContent=valid?company()?.boundary||'기업 등록 필요':'예시 사업장';
   $('tree-meta').textContent=s.tree?`${s.tree.dates.join(' ~ ')} 조사 비교 · 기간 배출량과 직접 상계하지 않음`:'선택 장치의 현장 조사 자료가 없습니다.';
   renderProject(s,valid);
-  fillProfile();renderRecords();renderSensors();renderReport();renderHistory();
+  fillProfile();reportSource();renderRecords();renderSensors();renderReport();renderHistory();
 }
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const SAMPLE_PROFILE={industry:'금속 가공 부품 제조 (예시)',products:'자동차 브레이크 부품',employees:48,revenue:12000,revenueUnit:'백만원',contact:'환경안전팀 담당자',policy:'yes',org:'생산관리팀 겸직 · 월 1회 점검',certs:'ISO 14001',target:{baseYear:2025,targetYear:2030,reduction:30},actions:[{id:'00000000-0000-4000-8000-000000000001',title:'공장 조명 LED 교체',type:'efficiency',status:'done',start:'2026-03-01',amount:4.1,evidence:'공사 완료 확인서'},{id:'00000000-0000-4000-8000-000000000002',title:'공기압축기 인버터 교체',type:'process',status:'ongoing',start:'2026-09-01',amount:null,evidence:'설비 발주서'},{id:'00000000-0000-4000-8000-000000000003',title:'지붕 태양광 설치',type:'renewable',status:'planned',start:'',amount:null,evidence:'사업계획 검토 문서'}],sinks:[{id:'00000000-0000-4000-8000-000000000004',title:'공장 남측 유휴부지 식재',type:'planting',status:'ongoing',area:'600 m²',evidence:'식재 도면'}],plan:'2027년 태양광 설치 여부 결정, 협력 녹지 1곳 추가 연계'};
@@ -261,5 +261,9 @@ function readProfile(){
 if($('profile-form')){
   $('add-action').onclick=()=>{if($('action-list').children.length>=30){message('감축 활동은 30개까지 입력할 수 있습니다.',true);return;}$('action-list').append(activityRow('action'));};
   $('add-sink').onclick=()=>{if($('sink-list').children.length>=20){message('흡수 활동은 20개까지 입력할 수 있습니다.',true);return;}$('sink-list').append(activityRow('sink'));};
-  $('profile-form').onsubmit=handle(event=>{event.preventDefault();const w=requireCompany(),profile=B.profile(readProfile());commit({...w,profile});viewedReport=null;renderReport();$('profile-status').textContent='저장됨 · '+new Date().toLocaleTimeString('ko-KR')+' · 서버에 남기려면 기업 데이터 입력의 서버 저장을 누르세요.';message('보고서 정보를 저장했습니다. 아래 미리보기에 반영되었습니다.');});
+  $('profile-form').onsubmit=handle(event=>{event.preventDefault();const w=requireCompany(),profile=B.profile(readProfile());commit({...w,profile});viewedReport=null;renderReport();$('profile-status').textContent='저장됨 · '+new Date().toLocaleTimeString('ko-KR')+' · 서버에 남기려면 기업 데이터 입력의 서버 저장을 누르세요.';message('보고서 정보를 저장했습니다. 탄소경영 보고서에 바로 반영됩니다.');});
 }
+
+function reportSource(){const el=$('report-source-text');if(!el)return;const w=company(),p=w?.profile;if(!actual()||!w){el.textContent='예시 자료로 미리보기를 보여줍니다. 기업 계정에서 장치를 선택하면 입력한 자료로 바뀝니다.';return;}
+ const filled=['industry','products','contact','org','certs','plan'].filter(k=>p?.[k]).length+(p?.target?.reduction!=null?1:0);
+ el.textContent=`가져오는 자료: 배출 기록 ${w.emissions.length}건 · 크레딧 기록 ${w.credits.length}건 · 감축 활동 ${p?.actions.length||0}건 · 흡수 활동 ${p?.sinks.length||0}건 · 회사 정보 ${filled}/7칸 입력`;}
