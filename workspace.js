@@ -62,6 +62,7 @@ function renderRecords(){
   else{$('credit-ledger').replaceChildren();const p=document.createElement('p');p.className='empty';p.textContent='예시 현황입니다. 실제 크레딧 기록은 기업 데이터 입력에서 등록하세요.';$('credit-ledger').append(p);}
 }
 function renderSensors(){
+  if(!$('device-sensors'))return; // 기업 화면에서는 토양 측정값을 표시하지 않는다.
   const demo=!actual(),r=demo?{soil_temperature:22.4,soil_moisture:38,soil_ec:null,soil_ph:null}:reading;
   $('sensor-status').textContent=demo?'예시 환경 데이터 · 실제 측정값이 아닙니다.':sensorStatus;
   $('device-sensors').replaceChildren();
@@ -79,13 +80,13 @@ function render(){
   $('credit-period').textContent=`${store.end} 기준 · ${valid?'등록 기록':'예시'}`;
   $('emission-count').textContent=valid?s.count+'건 · 누락 범위 확인 필요':'예시 2건';$('company-boundary').textContent=valid?company()?.boundary||'기업 등록 필요':'예시 사업장';
   $('tree-meta').textContent=s.tree?`${s.tree.dates.join(' ~ ')} 조사 비교 · 기간 배출량과 직접 상계하지 않음`:'선택 장치의 현장 조사 자료가 없습니다.';
-  $('green-sample').hidden=valid;$('refresh-device').disabled=!valid;
+  $('green-sample').hidden=valid;
   renderRecords();renderSensors();renderReport();renderHistory();
 }
 function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function reportContext(){
   if(viewedReport)return {name:viewedReport.data.name,boundary:viewedReport.data.boundary,start:viewedReport.start,end:viewedReport.end,device:viewedReport.device,mode:'저장한 실제 데이터',summary:B.summarize(viewedReport.data,viewedReport.start,viewedReport.end,viewedReport.device),sensor:viewedReport.sensor||null,createdAt:viewedReport.createdAt,data:viewedReport.data};
-  const w=company();return {name:actual()?w?.name||'기업 미등록':'예시 기업',boundary:actual()?w?.boundary||'미입력':'예시 사업장',start:store.start,end:store.end,device:actual()?store.selectedDevice:'미선택',mode:actual()?'실제 입력 데이터 · 미검증':'예시 데이터 · 실제 성과 아님',summary:summary(),sensor:actual()?reading:null,createdAt:null,data:actual()?w:null};
+  const w=company();return {name:actual()?w?.name||'기업 미등록':'예시 기업',boundary:actual()?w?.boundary||'미입력':'예시 사업장',start:store.start,end:store.end,device:actual()?store.selectedDevice:'미선택',mode:actual()?'실제 입력 데이터 · 미검증':'예시 데이터 · 실제 성과 아님',summary:summary(),sensor:null,createdAt:null,data:actual()?w:null};
 }
 function reportHTML(d){
   const h=escapeHTML,s=d.summary,pct=v=>s.emission&&v!=null?` (${(v/s.emission*100).toLocaleString('ko-KR',{maximumFractionDigits:1})}%)`:'';
@@ -112,7 +113,7 @@ function reportHTML(d){
       <tr><td>보유 (${h(d.end)} 기준)</td><td class="num">${format(s.holding)}</td><td>사용 전 잔여</td></tr>
       <tr><td>이전 (기간 내)</td><td class="num">${format(s.transferred)}</td><td>다른 주체로 이전</td></tr></tbody></table>
     <h2>4. 사업장 녹지</h2>
-    <p>${s.tree?`현재 수목 저장량 <b>${format(s.tree.stock)} tCO₂</b> · 연평균 변화 <b>${format(s.tree.annual)} tCO₂/년</b><br>조사 기간 ${h(s.tree.dates.join(' ~ '))} · 적용 계수: ${h(basis)}`:'선택 장치에 등록된 현장 수목 조사 자료가 없습니다.'}${d.sensor?`<br>최근 토양 관측 (${h(new Date(d.sensor.timestamp).toLocaleDateString('ko-KR'))}): 온도 ${format(d.sensor.soil_temperature)} °C · 수분 ${format(d.sensor.soil_moisture)} %`:''}</p>
+    <p>${s.tree?`현재 수목 저장량 <b>${format(s.tree.stock)} tCO₂</b> · 연평균 변화 <b>${format(s.tree.annual)} tCO₂/년</b><br>조사 기간 ${h(s.tree.dates.join(' ~ '))} · 적용 계수: ${h(basis)}`:'선택 장치에 등록된 현장 수목 조사 자료가 없습니다.'}</p>
     <h2>부록. 배출 자료 근거</h2>${rows?`<table class="report-table appendix"><thead><tr><th>귀속일</th><th>범위</th><th>배출원</th><th class="num">tCO₂e</th><th>근거</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="report-small">등록된 배출 상세 자료가 없습니다.</p>'}
     <div class="report-disclosure">${h(d.mode)} · 이 보고서는 기업이 입력한 자료와 현장 조사 추정치를 정리한 내부 관리용 자료이며, 제3자 검증이나 산림청 인증을 받은 결과가 아닙니다. 외부 공개 전 배출계수·근거자료·크레딧 소각 증빙을 확인하세요.</div>`;
 }
@@ -130,7 +131,6 @@ function reportCSV(d){
   const s=d.summary,rows=[['구분','날짜·기간','항목','값','단위','근거·상태'],['보고정보',d.start+' ~ '+d.end,d.name,'','',d.mode],['보고정보','',d.boundary,'','',d.device],['① 직접 배출','', '기간 입력 배출량',s.emission,'tCO2e','미입력 범위는 제외'],...['1','2','3'].map(scope=>['배출 범위','', 'Scope '+scope,s.scopes[scope],'tCO2e','사용자 입력']),['③ 수목 흡수 추정치',s.tree?.dates.join(' ~ ')||'', '연평균 저장량 변화',s.tree?.annual??null,'tCO2/년','추정치 · 산림청 인증값 아님 · 배출량에서 차감하지 않음'+(s.tree?.basis?` · 국가고유계수 ${s.tree.basis.national}/공통 근사 ${s.tree.basis.generic} 그룹`:'')],['크레딧',d.end,'보유',s.holding,'tCO2e','입고-소각-이전'],['② 크레딧 상쇄',d.start+' ~ '+d.end,'소각 등록',s.retired,'tCO2e','상쇄 · 감축 아님 · 배출량에서 차감하지 않음']];
   for(const r of s.rows){rows.push(['배출 상세',r.date,'Scope '+r.scope+' '+r.source,r.amount,'tCO2e',r.evidence]);if(r.method==='activity')rows.push(['배출계수',r.date,r.source,r.factor,'kgCO2e/'+r.unit,r.factorSource],['활동량',r.date,r.source,r.quantity,r.unit,r.evidence]);}
   for(const r of d.data?.credits||[])if(r.date<=d.end)rows.push(['크레딧 상세',r.date,actionNames[r.action]+' '+r.registry+' / '+r.serial,r.quantity,'tCO2e',r.evidence]);
-  if(d.sensor)for(const [key,unit] of [['soil_temperature','°C'],['soil_moisture','%'],['soil_ec','µS/cm'],['soil_ph','pH']])rows.push(['장치 관측',d.sensor.timestamp,key,d.sensor[key],unit,d.sensor.device_id]);
   return B.csv(rows);
 }
 function downloadReport(type){handle(()=>{const d=reportContext(),prefix=`Forest-in_${d.start}_${d.end}_${d.mode.includes('예시')?'sample':'data'}`;if(type==='csv')downloadBlob(reportCSV(d),prefix+'.csv','text/csv;charset=utf-8');else downloadBlob(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>body{font-family:Arial,'Malgun Gothic',sans-serif;line-height:1.7;color:#223;max-width:820px;margin:auto}h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin-top:22px;border-left:4px solid #2b7d78;padding-left:8px}.eyebrow{font-size:10px;color:#2b7d78;letter-spacing:.1em}.report-stamp{font-size:10px;color:#397561}.report-meta,.report-small,.report-note{font-size:11px;color:#556}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px 8px;font-size:12px;text-align:left}.num{text-align:right}.report-kpis{width:100%}.kpi{display:inline-block;width:31%;vertical-align:top;margin-right:1%;padding:10px;border:1px solid #cfe0d8;background:#f0f6f3}.kpi span,.kpi em{display:block;font-size:10px;font-style:normal;color:#556}.kpi b{font-size:18px}.report-disclosure{margin-top:20px;padding:10px;background:#f8f5eb;font-size:10px}</style></head><body>${reportHTML(d)}</body></html>`,prefix+'.doc','application/msword');message('현재 보고서에 표시된 자료를 내려받았습니다.');})();}
@@ -145,7 +145,7 @@ function editCredit(r){editingCredit=r.id;for(const [key,value] of Object.entrie
 async function api(path,method='GET',body){return WithUAuth.request(path,method,body);}
 async function connect(){
  requireCompany();const actor=WithUAuth.user.id,button=$('connect-server');button.disabled=true;
- try{const payload=await api('/api/company-devices');if(WithUAuth.user?.id!==actor)return;const ids=payload.devices.map(d=>B.device(d.id));write({...store,devices:ids.map(id=>({id})),selectedDevice:ids.includes(store.selectedDevice)?store.selectedDevice:''});reading=null;sensorEpoch++;$('device-connection').textContent=ids.length?`${ids.length}개 연결 장치`:'연결 장치 없음';render();message('관리자가 연결한 장치 목록을 확인했습니다.');if(actual())await refreshSensor();}finally{button.disabled=false;}
+ try{const payload=await api('/api/company-devices');if(WithUAuth.user?.id!==actor)return;const ids=payload.devices.map(d=>B.device(d.id));write({...store,devices:ids.map(id=>({id})),selectedDevice:ids.includes(store.selectedDevice)?store.selectedDevice:''});reading=null;sensorEpoch++;$('device-connection').textContent=ids.length?`${ids.length}개 연결 장치`:'연결 장치 없음';render();message('관리자가 연결한 장치 목록을 확인했습니다.');}finally{button.disabled=false;}
 }
 async function refreshSensor(){
   if(!actual())throw Error('등록된 측정 장치를 선택하세요.');const epoch=++sensorEpoch,selected=store.selectedDevice,actor=WithUAuth.user.id;reading=null;sensorStatus='실제 장치 기록 조회 중';renderSensors();
@@ -170,15 +170,15 @@ async function loadServer(){
   if(existing&&JSON.stringify(existing)!==JSON.stringify(w)&&!window.confirm('이 기업의 브라우저 자료를 서버 자료로 바꿉니다. 필요한 자료를 먼저 백업했나요?'))return;
   commit(w,{revisions:{...store.revisions,[w.id]:payload.revision},selectedDevice:store.selectedDevice});reading=null;viewedReport=null;resetEmission();resetCredit();profile();render();$('storage-status').textContent='서버 자료 불러옴 · '+new Date(payload.revision).toLocaleString('ko-KR');message('서버 기업 자료를 불러왔습니다. 장치를 선택하면 실제 자료가 표시됩니다.');
 }
-function chooseDevice(value){if(value&&!store.devices.some(d=>d.id===value))throw Error('기업에 연결된 장치를 선택하세요.');write({...store,selectedDevice:value});reading=null;sensorEpoch++;viewedReport=null;sensorStatus='실제 장치 기록 조회 전';render();if(actual())return refreshSensor();}
+function chooseDevice(value){if(value&&!store.devices.some(d=>d.id===value))throw Error('기업에 연결된 장치를 선택하세요.');write({...store,selectedDevice:value});reading=null;sensorEpoch++;viewedReport=null;sensorStatus='실제 장치 기록 조회 전';render();}
 $('workspace-device').onchange=handle(()=>chooseDevice($('workspace-device').value));$('soil-device').onchange=handle(()=>chooseDevice($('soil-device').value));
 for(const id of ['period-start','period-end'])$(id).onchange=handle(()=>{const start=$('period-start').value,end=$('period-end').value;B.date(start);B.date(end);if(start>end)throw Error('보고 시작일은 종료일보다 늦을 수 없습니다.');write({...store,start,end});viewedReport=null;$('report-period').value='custom';render();});
 $('report-period').onchange=handle(()=>{const value=$('report-period').value;if(value==='custom'){viewedReport=null;renderReport();return;}const year=store.start.slice(0,4);let start,end;if(value==='annual'){start=year+'-01-01';end=year+'-12-31';}else{const q=Number(value.slice(1)),month=(q-1)*3+1;start=year+'-'+String(month).padStart(2,'0')+'-01';end=year+'-'+String(month+2).padStart(2,'0')+'-'+(q===1||q===4?'31':'30');}write({...store,start,end});viewedReport=null;render();});
 $('emission-form').onsubmit=handle(event=>{event.preventDefault();const w=requireCompany(),r=B.emission({...formObject(event.target),id:editingEmission||uuid()});commit({...w,emissions:[...w.emissions.filter(v=>v.id!==r.id),r]});resetEmission();message('실제 배출 기록을 저장했습니다. 선택 기간과 장치를 확인하세요.');});
 $('emission-method').onchange=toggleEmissionFields;$('emission-form').oninput=previewEmission;$('reset-emission').onclick=resetEmission;
 $('credit-form').onsubmit=handle(event=>{event.preventDefault();const w=requireCompany(),r=B.credit({...formObject(event.target),id:editingCredit||uuid()});commit({...w,credits:[...w.credits.filter(v=>v.id!==r.id),r]});resetCredit();message('크레딧 기록을 저장했습니다.');});$('reset-credit').onclick=resetCredit;
-$('connect-server').onclick=handle(connect);$('refresh-device').onclick=handle(refreshSensor);$('save-server').onclick=handle(saveServer);$('load-server').onclick=handle(loadServer);
-$('save-report').onclick=handle(()=>{const w=requireCompany();if(!actual())throw Error('실제 측정 장치를 선택한 뒤 보고서를 저장하세요.');const r=B.makeReport(w,store.start,store.end,store.selectedDevice,uuid(),new Date().toISOString(),reading||undefined);commit({...w,reports:[...w.reports,r]});viewedReport=r;renderReport();message('생성 당시 자료를 포함한 보고서를 이 브라우저에 저장했습니다.');});
+$('connect-server').onclick=handle(connect);$('save-server').onclick=handle(saveServer);$('load-server').onclick=handle(loadServer);
+$('save-report').onclick=handle(()=>{const w=requireCompany();if(!actual())throw Error('실제 측정 장치를 선택한 뒤 보고서를 저장하세요.');const r=B.makeReport(w,store.start,store.end,store.selectedDevice,uuid(),new Date().toISOString(),undefined);commit({...w,reports:[...w.reports,r]});viewedReport=r;renderReport();message('생성 당시 자료를 포함한 보고서를 이 브라우저에 저장했습니다.');});
 $('live-report').onclick=()=>{viewedReport=null;renderReport();};
 $('backup-company').onclick=handle(()=>{if(storageBlocked){downloadBlob(sessionStorage.getItem(STORE)||'','Forest-in_original_browser_data.json','application/json');return;}const w=requireCompany();downloadBlob(JSON.stringify(w,null,2),'Forest-in_company_'+w.id+'.json','application/json');});
 $('restore-company').onchange=handle(async event=>{try{const file=event.target.files[0];if(!file)return;if(file.size>2000000)throw Error('2 MB 이내의 기업 자료 파일을 선택하세요.');const w=B.workspace(JSON.parse(await file.text()));if(w.id!==WithUAuth.user?.company_id||w.name!==company()?.name||w.boundary!==company()?.boundary||JSON.stringify(w.surveys)!==JSON.stringify(company()?.surveys))throw Error('이 기업의 자료와 관리자가 등록한 현장 조사를 유지해야 합니다.');if(storageBlocked){if(!window.confirm('원본 브라우저 저장 자료를 백업한 뒤 가져온 기업 파일로 복구하시겠습니까?'))return;storageBlocked=false;storedRaw=sessionStorage.getItem(STORE);}if(store.companies.some(c=>c.id===w.id)&&!window.confirm('같은 기업의 브라우저 자료를 가져온 파일로 바꾸시겠습니까?'))return;commit(w,{selectedDevice:''});viewedReport=null;reading=null;profile();resetEmission();resetCredit();render();for(const id of ['emission-form','credit-form'])$(id).querySelector('button[type="submit"]').disabled=false;message('기업 자료 파일을 복원했습니다.');}finally{event.target.value='';}});
@@ -202,10 +202,10 @@ async function initializeAccount(){
   const [workspace,links]=await Promise.all([api('/api/company-workspace'),api('/api/company-devices')]);if(epoch!==authEpoch||WithUAuth.user?.id!==user.id)return;
   const w=B.workspace(workspace.document);store={...emptyStore(),companies:[w],selectedCompany:w.id,devices:links.devices.map(d=>({id:B.device(d.id)})),selectedDevice:links.devices[0]?.id||'',revisions:{[w.id]:workspace.revision}};
   if(storedRaw){try{const draft=JSON.parse(storedRaw);if(draft.companies?.length===1&&draft.companies[0].id===w.id){const dw=B.workspace(draft.companies[0]);if(dw.name===w.name&&dw.boundary===w.boundary&&JSON.stringify(dw.surveys)===JSON.stringify(w.surveys)){store.companies=[dw];store.revisions=draft.revisions||store.revisions;if(store.devices.some(d=>d.id===draft.selectedDevice)||draft.selectedDevice==='')store.selectedDevice=draft.selectedDevice;B.date(draft.start);B.date(draft.end);if(draft.start<=draft.end){store.start=draft.start;store.end=draft.end;}}}}catch{message('이전 임시 자료를 불러올 수 없습니다. 서버 자료를 사용합니다.',true);}}
-  write(store);$('device-connection').textContent=store.devices.length?`${store.devices.length}개 연결 장치`:'관리자 장치 연결 대기';$('storage-status').textContent='기업 서버 자료 연결 완료 · 수정 후 서버 저장하세요.';profile();resetEmission();resetCredit();render();if(actual())await refreshSensor();
+  write(store);$('device-connection').textContent=store.devices.length?`${store.devices.length}개 연결 장치`:'관리자 장치 연결 대기';$('storage-status').textContent='기업 서버 자료 연결 완료 · 수정 후 서버 저장하세요.';profile();resetEmission();resetCredit();render();
  }catch(e){if(epoch!==authEpoch)return;accountView(WithUAuth.user);navigate(document.querySelector('.page.active')?.id,{scroll:false});message(e.message,true);render();}
 }
 $('account-login').onclick=()=>WithUAuth.open();$('account-logout').onclick=handle(()=>WithUAuth.logout());
 window.addEventListener('withu-auth',initializeAccount);
 profile();resetEmission();resetCredit();render();initializeAccount();if(location.hash==='#admin-login')WithUAuth.open(true);
-setInterval(()=>{if(actual())handle(refreshSensor)();},21600000);
+

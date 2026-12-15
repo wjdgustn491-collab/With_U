@@ -84,7 +84,7 @@
         <article class="metric"><div class="metric-label"><span>소각 등록 크레딧</span><span class="metric-icon">✓</span></div><div class="metric-value"><span data-value="retired">—</span> <small>tCO₂e</small></div><p class="metric-note">선택 기간에 기업이 등록한 소각 기록</p></article>
       <article class="metric"><div class="metric-label"><span>수목 연평균 저장량 변화</span></div><div class="metric-value"><span data-value="annual">—</span> <small>tCO₂/년</small></div><p class="metric-note" id="tree-meta">현장 조사 자료 등록 필요</p></article>
       </div>
-      <section class="business-panel"><h2>선택 장치 주변 토양 환경</h2><p id="sensor-status">조회 전</p><label class="soil-device-label">연결 장치 선택<select id="soil-device"></select></label><div id="device-sensors" class="sensor-summary"></div><p>토양·녹지 면적의 탄소 산정은 현재 MVP 범위에 포함하지 않습니다.</p></section>
+      <section class="business-panel"><h2>사업장 녹지 장치</h2><label class="soil-device-label">연결 장치 선택<select id="soil-device"></select></label><p>선택한 장치에 등록된 수목 조사로 녹지 흡수 추정치를 계산합니다. 토양 상태는 지주 화면과 현장 관리에서 확인합니다.</p></section>
       <div class="dashboard-actions">
         <article class="action-panel"><div><span class="eyebrow">CREDIT BALANCE</span><h2>현재 사용 가능한<br>크레딧을 확인하세요.</h2><p>보유, 소각 등록, 이전 완료 수량을 구분해서 봅니다.</p></div><button class="action-link" type="button" onclick="navigate('credits')">탄소 크레딧 보기 →</button></article>
         <article class="summary-card"><h2>보고서 준비 상태</h2><ul class="summary-list"><li><span>배출 자료</span><b id="emission-count">—</b></li><li><span>보고 범위</span><b id="company-boundary">—</b></li><li><span>내보내기 형식</span><b>DOC · CSV · PDF</b></li></ul><button class="action-link" style="margin-top:13px;background:#12382c;color:#fff" type="button" onclick="navigate('reports')">리포트 열기 →</button></article>
@@ -139,7 +139,7 @@
       <label>측정 장치<select id="workspace-device"><option value="">선택 안 함 · 예시 데이터</option></select></label>
       <label>보고 시작일<input id="period-start" type="date" required></label>
       <label>보고 종료일<input id="period-end" type="date" required></label>
-      <div class="workspace-wide workspace-actions"><button type="button" onclick="navigate('data')">기업·탄소 데이터 등록</button><button type="button" id="refresh-device">선택 장치 센서 조회</button><span id="device-connection">기업 로그인 전</span></div>
+      <div class="workspace-wide workspace-actions"><button type="button" onclick="navigate('data')">기업·탄소 데이터 등록</button><span id="device-connection">기업 로그인 전</span></div>
       <p class="workspace-wide mode-banner" id="data-mode" role="status"></p>
     </section>
 <p id="account-info"></p><div id="auth-required" class="business-panel"><h2>기업 로그인</h2><p>회원가입 시 계정 종류(기업 · 지주)와 이름, 위치를 등록합니다. 기업은 로그인 후 탄소 자료를 입력할 수 있습니다.</p><button type="button" onclick="WithUAuth.open()">로그인 / 회원가입</button></div><div id="company-content" hidden>
