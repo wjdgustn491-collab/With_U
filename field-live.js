@@ -4,11 +4,7 @@
 (()=>{
   const $=id=>document.getElementById(id);
   if(!$('device-live'))return;
-  const SPECIES=[
-    {name:'고라니',kind:'deer',note:'야간 활동'},{name:'너구리',kind:'raccoon',note:'야간 활동'},{name:'멧비둘기',kind:'bird',note:'주간 활동'},
-    {name:'다람쥐',kind:'squirrel',note:'주간 활동'},{name:'까치',kind:'bird',note:'주간 활동'},{name:'멧돼지',kind:'boar',note:'야간 활동'},{name:'족제비',kind:'squirrel',note:'야간 활동'}
-  ];
-  const SOIL_MS=3000,MAX_SOIL=30,MAX_SHOTS=12;
+  const SOIL_MS=3000,MAX_SOIL=30,MAX_SHOTS=20;
   let rand=Math.random,timers=[],soil=[],shots=[],battery=null,device='';
   const pad=n=>String(n).padStart(2,'0');
   const clock=t=>`${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
@@ -41,33 +37,16 @@
   }
   function tickSoil(){soil.unshift(soilRow(new Date(),soil[0]));soil.length=Math.min(soil.length,MAX_SOIL);renderSoil(true);}
 
-  // ── 동물 감지 사진 (시연용 그림) ──
-  function silhouette(kind){
-    const f='#d8eadf';
-    return {
-      deer:`<ellipse cx="60" cy="52" rx="24" ry="11" fill="${f}"/><rect x="78" y="28" width="7" height="22" rx="3" fill="${f}" transform="rotate(18 81 39)"/><ellipse cx="90" cy="27" rx="9" ry="6" fill="${f}"/><path d="M88 21l-3-8M93 21l2-8" stroke="${f}" stroke-width="2.5"/><path d="M44 60v16M52 61v15M68 61v15M76 60v16" stroke="${f}" stroke-width="3.5" stroke-linecap="round"/>`,
-      raccoon:`<ellipse cx="58" cy="58" rx="24" ry="13" fill="${f}"/><circle cx="86" cy="52" r="10" fill="${f}"/><path d="M80 44l2-6 4 5M90 44l2-6 3 6" fill="${f}"/><rect x="84" y="49" width="10" height="4" rx="2" fill="#4c6b5d"/><path d="M34 56q-12 4-14 12" stroke="${f}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M46 68v9M56 70v8M66 70v8M74 68v9" stroke="${f}" stroke-width="4" stroke-linecap="round"/>`,
-      bird:`<ellipse cx="58" cy="58" rx="16" ry="11" fill="${f}"/><circle cx="74" cy="48" r="7" fill="${f}"/><path d="M80 48l7 2-7 2z" fill="${f}"/><path d="M42 56l-14 6 15 1z" fill="${f}"/><path d="M56 68v9M62 68v9" stroke="${f}" stroke-width="2"/>`,
-      squirrel:`<ellipse cx="62" cy="60" rx="12" ry="10" fill="${f}"/><circle cx="72" cy="48" r="7" fill="${f}"/><path d="M70 42l1-5 3 4" fill="${f}"/><path d="M52 62q-18-4-12-26q10 6 6 20" fill="${f}"/><path d="M58 70v6M66 70v6" stroke="${f}" stroke-width="3" stroke-linecap="round"/>`,
-      boar:`<ellipse cx="58" cy="56" rx="28" ry="15" fill="${f}"/><path d="M84 50l14 4-2 8-14 2z" fill="${f}"/><path d="M80 46l4-6 3 7" fill="${f}"/><path d="M40 68v10M50 70v9M66 70v9M76 68v10" stroke="${f}" stroke-width="4.5" stroke-linecap="round"/>`
-    }[kind];
-  }
-  let gid=0;
-  function photo(sp,t,conf){
-    const id='shotbg'+(++gid);
-    const night=t.getHours()<7||t.getHours()>=18,bg=night?['#1f3a33','#0e1f1b']:['#5d7f63','#2f4a37'];
-    return `<svg viewBox="0 0 120 90" role="img" aria-label="${sp.name} 감지 사진 (시연용 그림)"><defs><radialGradient id="${id}" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></radialGradient></defs><rect width="120" height="90" fill="url(#${id})"/><path d="M0 78q30-6 60 0t60-2v14H0z" fill="#0c1a16" opacity=".55"/>${silhouette(sp.kind)}<rect x="36" y="24" width="64" height="58" fill="none" stroke="#9fe6c1" stroke-width="1.2" stroke-dasharray="4 3" rx="3"/><text x="6" y="12" font-size="7" fill="#cfe9dc" font-family="monospace">${night?'IR ':''}${clock(t)}</text><text x="114" y="12" font-size="7" fill="#cfe9dc" font-family="monospace" text-anchor="end">${Math.round(conf*100)}%</text></svg>`;
-  }
-  function shot(t){const sp=SPECIES[Math.floor(rand()*SPECIES.length)];return {t,sp,conf:.72+rand()*.26};}
+  // ── 동물 감지 기록: 사진 자체는 보여주지 않고 "찍혔다"는 사실과 장수만 기록한다 ──
+  let total=0,today=0;
   function renderShots(fresh){
-    const species=new Set(shots.map(s=>s.sp.name));
-    $('camera-summary').textContent=`최근 ${shots.length}장 · ${species.size}종 감지`;
-    $('camera-list').replaceChildren(...shots.map((s,i)=>{const li=document.createElement('li');li.className='shot'+(i===0&&fresh?' fresh':'');
-      const fig=document.createElement('div');fig.className='shot-img';fig.innerHTML=photo(s.sp,s.t,s.conf);
-      const meta=document.createElement('div');meta.className='shot-meta';const name=document.createElement('b');name.textContent=s.sp.name;const sub=document.createElement('span');sub.textContent=`${clock(s.t)} · 확신도 ${Math.round(s.conf*100)}% · ${s.sp.note}`;meta.append(name,sub);
-      li.append(fig,meta);return li;}));
+    $('camera-total').innerHTML=`${total.toLocaleString('ko-KR')}<small>장</small>`;
+    $('camera-today').textContent=today+'장';
+    $('camera-last').textContent=shots[0]?clock(shots[0].t):'—';
+    $('camera-list').replaceChildren(...shots.map((s,i)=>{const li=document.createElement('li');if(i===0&&fresh)li.className='fresh';const a=document.createElement('span'),b=document.createElement('span');a.textContent=clock(s.t);b.textContent=`동물 감지 · 사진 ${s.n}장 촬영됨`;li.append(a,b);return li;}));
   }
-  function tickShot(){shots.unshift(shot(new Date()));shots.length=Math.min(shots.length,MAX_SHOTS);renderShots(true);schedule();}
+  function addShot(t){const n=rand()<.8?1:2;total+=n;today+=n;shots.unshift({t,n});shots.length=Math.min(shots.length,MAX_SHOTS);}
+  function tickShot(){addShot(new Date());renderShots(true);schedule();}
   function schedule(){timers.push(setTimeout(()=>{if(!document.hidden)tickShot();else schedule();},8000+rand()*12000));}
 
   function start(){
@@ -75,7 +54,7 @@
     device=$('device')?.value||'device';rand=seeded(device+new Date().toDateString());
     const now=Date.now();soil=[];let prev=null;
     for(let i=11;i>=0;i--){prev=soilRow(new Date(now-i*SOIL_MS),prev);soil.unshift(prev);}
-    shots=[];for(let i=5;i>=0;i--)shots.unshift(shot(new Date(now-(i*37+5+rand()*20)*60000)));
+    shots=[];total=80+Math.floor(rand()*120);today=0;for(let i=5;i>=0;i--)addShot(new Date(now-(i*37+5+rand()*20)*60000));
     battery={pct:55+rand()*35,solar:0,time:new Date()};
     tickBattery();renderSoil(false);renderShots(false);
     timers.push(setInterval(()=>{if(!document.hidden)tickSoil();},SOIL_MS));
