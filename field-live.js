@@ -1,11 +1,11 @@
 'use strict';
 // 현장 관리: 배터리, 토양 측정 로그, 동물 감지 사진 로그.
-// 실제 장치 연결 전 시연용 더미 데이터다. 장치마다 같은 흐름이 나오도록 장치 이름으로 난수를 고정한다.
+// 토양은 선택한 장치의 실측값만 표시한다. 배터리와 사진은 시연용이다.
 (()=>{
   const $=id=>document.getElementById(id);
   if(!$('device-live'))return;
-  const SOIL_MS=3000,MAX_SOIL=30,MAX_SHOTS=20;
-  let rand=Math.random,timers=[],soil=[],shots=[],battery=null,device='';
+  const SOIL_MS=60000,MAX_SOIL=30,MAX_SHOTS=20;
+  let rand=Math.random,timers=[],shots=[],battery=null,device='';
   const pad=n=>String(n).padStart(2,'0');
   const clock=t=>`${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
   const fmt=(v,d=1)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -29,13 +29,38 @@
   function tickBattery(){const t=new Date();battery.solar=solarAt(t);battery.pct=Math.min(100,Math.max(3,battery.pct+(battery.solar>.05?battery.solar*.08:-.03)));battery.time=t;renderBattery();}
 
   // ── 토양 로그 ──
-  function soilRow(t,prev){return {t,temp:walk(prev?.temp??(5+rand()*3),.4,-5,30),moist:walk(prev?.moist??(28+rand()*8),.8,5,60),ec:walk(prev?.ec??(380+rand()*80),12,100,1500),ph:walk(prev?.ph??(6.2+rand()*.5),.04,4.5,8.5)};}
-  function renderSoil(fresh){
-    const r=soil[0];
-    $('soil-now').replaceChildren(...[['토양 온도',fmt(r.temp)+' °C'],['토양 수분',fmt(r.moist)+' %'],['전기전도도',Math.round(r.ec)+' µS/cm'],['산도',fmt(r.ph,2)+' pH']].map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);return d;}));
-    $('soil-log').replaceChildren(...soil.map((x,i)=>{const li=document.createElement('li');if(i===0&&fresh)li.className='fresh';for(const v of [clock(x.t),fmt(x.temp)+'°C',fmt(x.moist)+'%',Math.round(x.ec)+'',fmt(x.ph,2)]){const s=document.createElement('span');s.textContent=v;li.append(s);}return li;}));
+  let epoch=0;
+  function showSoil(rows,status){
+    $('soil-rate').textContent=status;
+    const fields=[['soil_temperature','토양 온도',' °C',1],['soil_moisture','토양 수분',' %',1],['soil_ec','전기전도도',' µS/cm',0],['soil_ph','산도',' pH',1]];
+    const value=(r,[key,,unit,digits])=>r?.[key]==null?'—':fmt(r[key],digits)+unit;
+    $('soil-now').replaceChildren(...fields.map(f=>{
+      const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');
+      a.textContent=f[1];b.textContent=value(rows[0],f);d.append(a,b);return d;
+    }));
+    $('soil-log').replaceChildren(...rows.slice(0,MAX_SOIL).map(r=>{
+      const li=document.createElement('li'),date=new Date(r.timestamp);
+      li.title=date.toLocaleString('ko-KR');
+      for(const v of [clock(date),...fields.map(f=>value(r,f))]){
+        const span=document.createElement('span');span.textContent=v;li.append(span);
+      }
+      return li;
+    }));
   }
-  function tickSoil(){soil.unshift(soilRow(new Date(),soil[0]));soil.length=Math.min(soil.length,MAX_SOIL);renderSoil(true);}
+  async function loadSoil(reset=false){
+    const id=$('device').value,seq=++epoch;
+    if(!id||$('admin-main').hidden)return showSoil([],'장치 선택 대기');
+    if(reset)showSoil([],'조회 중');
+    const active=()=>seq===epoch&&id===$('device').value&&!$('admin-main').hidden;
+    try{
+      const data=await WithUAuth.request('/api/admin-readings?device='+encodeURIComponent(id));
+      if(!active())return;
+      const rows=data.records.filter(r=>r.device_id===id&&r.source==='hardware').map(CarbonEngine.sensor)
+        .filter(r=>[r.soil_temperature,r.soil_moisture,r.soil_ec,r.soil_ph].some(Number.isFinite))
+        .sort((a,b)=>Date.parse(b.timestamp)-Date.parse(a.timestamp));
+      showSoil(rows,rows.length?'최근 '+new Date(rows[0].timestamp).toLocaleString('ko-KR'):'실측 기록 없음');
+    }catch(e){if(active())showSoil([],'조회 실패 · 로그인 및 연결 확인');}
+  }
 
   // ── 동물 감지 기록: 사진 자체는 보여주지 않고 "찍혔다"는 사실과 장수만 기록한다 ──
   let total=0,today=0;
@@ -52,15 +77,14 @@
   function start(){
     timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];
     device=$('device')?.value||'device';rand=seeded(device+new Date().toDateString());
-    const now=Date.now();soil=[];let prev=null;
-    for(let i=11;i>=0;i--){prev=soilRow(new Date(now-i*SOIL_MS),prev);soil.unshift(prev);}
+    const now=Date.now();
     shots=[];total=80+Math.floor(rand()*120);today=0;for(let i=5;i>=0;i--)addShot(new Date(now-(i*37+5+rand()*20)*60000));
     battery={pct:55+rand()*35,solar:0,time:new Date()};
-    tickBattery();renderSoil(false);renderShots(false);
-    timers.push(setInterval(()=>{if(!document.hidden)tickSoil();},SOIL_MS));
+    tickBattery();loadSoil(true);renderShots(false);
+    timers.push(setInterval(()=>{if(!document.hidden)loadSoil();},SOIL_MS));
     timers.push(setInterval(()=>{if(!document.hidden)tickBattery();},10000));
     schedule();
   }
-  const ready=()=>{if(!$('admin-main')||$('admin-main').hidden){setTimeout(ready,500);return;}start();$('device')?.addEventListener('change',start);if(location.hash==='#camera-log')$('camera-log').scrollIntoView({block:'start'});};
+  const ready=()=>{if(!$('admin-main')||$('admin-main').hidden){setTimeout(ready,500);return;}start();$('device').addEventListener('change',start);new MutationObserver(()=>loadSoil(true)).observe($('device'),{childList:true});if(location.hash==='#camera-log')$('camera-log').scrollIntoView({block:'start'});};
   ready();
 })();

@@ -15,21 +15,21 @@
 <div class="grid two space"><div><p class="eyebrow">SATELLITE BOUNDARY AREA</p><strong class="big-number" id="area-value">— m²</strong><p id="area-detail">위성영상에서 녹지 경계를 순서대로 3점 이상 클릭하세요.</p></div><div class="spatial"><p class="eyebrow">DEVICE POSITION</p><strong id="gps-value">좌표 등록 필요</strong><p>영상에서 선택한 경계의 평면 근사 면적을 계산합니다. 위치별 원본 해상도와 촬영 시점 차이를 고려해야 합니다.</p></div></div>
 <div class="green-estimate"><div><p class="eyebrow">NEARBY MAPPED GREEN SPACE</p><strong class="big-number" id="green-value">— m²</strong><p id="green-detail"></p></div><button type="button" id="estimate-green">장치 주변 녹지 추산</button></div>
 </section>
-<section class="panel live-panel" id="device-live"><div class="section-title"><h2>02 <span>장치 상태와 실시간 기록</span></h2><span class="live-badge" id="live-badge"><i></i>LIVE · 시연용 더미 데이터</span></div>
+<section class="panel live-panel" id="device-live"><div class="section-title"><h2>02 <span>장치 상태와 실시간 기록</span></h2><span class="live-badge" id="live-badge"><i></i>토양 실측 · 배터리와 카메라는 예시</span></div>
 <div class="live-grid">
-<article class="live-card battery-card" aria-labelledby="battery-title"><div class="card-head"><h3 id="battery-title">배터리</h3><span class="chip" id="battery-mode">—</span></div>
+<article class="live-card battery-card" aria-labelledby="battery-title"><div class="card-head"><h3 id="battery-title">배터리 (예시)</h3><span class="chip" id="battery-mode">—</span></div>
 <div class="battery-row"><div class="battery" role="img" id="battery-gauge" aria-label="배터리 잔량"><div class="battery-level" id="battery-level"></div></div><strong id="battery-pct">—<small>%</small></strong></div>
 <dl class="battery-stats"><div><dt>전압</dt><dd id="battery-volt">—</dd></div><div><dt>태양광 입력</dt><dd id="battery-solar">—</dd></div><div><dt>예상 사용 가능</dt><dd id="battery-days">—</dd></div><div><dt>마지막 보고</dt><dd id="battery-time">—</dd></div></dl>
 <p class="card-note" id="battery-note"></p></article>
-<article class="live-card log-card" aria-labelledby="soil-log-title"><div class="card-head"><h3 id="soil-log-title">토양 측정 로그</h3><span class="chip soft" id="soil-rate">3초마다 수신</span></div>
+<article class="live-card log-card" aria-labelledby="soil-log-title"><div class="card-head"><h3 id="soil-log-title">토양 측정 로그</h3><span class="chip soft" id="soil-rate">장치 선택 대기</span></div>
 <div class="now-values" id="soil-now"></div>
 <div class="log-head"><span>시각</span><span>온도</span><span>수분</span><span>EC</span><span>pH</span></div><ol class="log" id="soil-log" aria-live="off"></ol></article>
 </div>
-<article class="live-card camera-card" id="camera-log" aria-labelledby="camera-title"><div class="card-head"><h3 id="camera-title">동물 감지 기록</h3><span class="chip soft">감지될 때마다 기록</span></div>
+<article class="live-card camera-card" id="camera-log" aria-labelledby="camera-title"><div class="card-head"><h3 id="camera-title">동물 감지 기록 (예시)</h3><span class="chip soft">감지될 때마다 기록</span></div>
 <div class="camera-body"><div class="camera-stats"><div class="stat-main"><span>지금까지 찍힌 동물 사진</span><b id="camera-total">—</b></div><div><span>오늘</span><b id="camera-today">—</b></div><div><span>마지막 촬영</span><b id="camera-last">—</b></div></div>
 <div class="camera-log-wrap"><div class="log-head cam"><span>시각</span><span>기록</span></div><ol class="log cam" id="camera-list" aria-live="polite"></ol></div></div>
 <p class="card-note">카메라가 동물을 감지하면 사진을 찍고 여기에 기록만 남깁니다. 사람이 감지되면 저장하지 않고 바로 지웁니다.</p></article>
-<p class="help live-help">지금은 실제 장치가 연결되기 전이라 시연용 더미 데이터를 보여줍니다. 장치가 서버에 기록을 보내기 시작하면 같은 자리에 실제 측정값과 촬영 기록이 표시됩니다.</p>
+<p class="help live-help">선택한 장치의 최근 토양 실측 기록을 1분마다 조회합니다. — 표시는 미수집 항목입니다. 배터리와 동물 감지 기록은 시연용입니다.</p>
 <div hidden><span id="sensor-source"></span><button type="button" id="refresh-readings"></button><div id="sensor-cards"></div><p id="sensor-meta"></p><span id="history-status"></span><div id="sensor-history"></div></div></section>
 <form id="workspace" novalidate><section class="panel"><div class="section-title"><h2>03 <span>수종과 수목 탄소</span></h2><button type="button" id="add-tree">수종 그룹 추가 +</button></div><div class="grid two"><label>기준 조사일<input type="date" id="date0"></label><label>현재 조사일<input type="date" id="date1"></label></div><div id="tree-groups"></div></section>
 <section class="results survey-save" aria-label="현장 조사 저장"><div hidden><strong id="tree-stock"></strong><strong id="annual"></strong></div><div class="breakdown" id="breakdown" aria-live="polite"></div><label class="help"><input type="checkbox" id="field-survey"> 이 수목 입력은 실제 현장 조사 자료입니다.</label><div class="map-toolbar"><button type="button" id="save" class="primary">위치·경계·수목 입력 저장</button><button type="button" id="publish-survey">내 계정에 현장 조사 등록</button></div><p class="help" id="publish-help">현재 장치의 실제 현장 조사를 내 계정 서버 자료에 등록합니다. 내 계정에 연결된 장치만 등록할 수 있습니다.</p></section></form><footer>Forest-in · 현장 탄소 관리 <a href="carbon-method.html">산정 방법과 연결 안내</a> · <a href="privacy.html">개인정보 처리방침</a></footer></main></body></html>
