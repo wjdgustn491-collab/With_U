@@ -10,7 +10,9 @@ vm.runInContext(block,context);
 async function run(){
   reply={devices:[{id:'pi5-monitor-01'},{id:'pi5-monitor-02'}],location:null};
   await context.loadDevices();
-  assert.equal(controls.device.options.length,2);
+  assert.equal(controls.device.options.length,3);
+  assert.equal(controls.device.options[2].textContent,'예시 장치');
+  assert.equal(controls.device.options[2].value,'@demo');
   assert.equal(controls.lat.value,'37','an unregistered device must preserve manually entered coordinates');
   reply={location:{latitude:36.5,longitude:127.5,source:'admin',updated_at:'2026-09-27T00:00:00Z'}};
   controls.device.value='pi5-monitor-02';

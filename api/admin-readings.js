@@ -8,6 +8,10 @@ module.exports=async function handler(req,res){
  const device=req.query?.device;
  try{await A.deviceAccess(req,device);}catch(e){return A.finishError(res,e);}
  try{
+  if(req.query?.wildlife==='1'){
+   const reports=await A.db('wildlife_reports','GET',undefined,{device_id:'eq.'+device,select:'device_id,received_at,counts',order:'received_at.desc',limit:'1000'});
+   return res.status(200).json({device,reports:reports.filter(r=>r.device_id===device)});
+  }
   const endpoint=new URL('/rest/v1/environment_readings',url);
   endpoint.searchParams.set('device_id','eq.'+device);
   // Query also works before the additive migration, when EC/pH are absent.

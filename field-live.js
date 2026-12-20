@@ -1,11 +1,11 @@
 'use strict';
 // 현장 관리: 배터리, 토양 측정 로그, 동물 감지 사진 로그.
-// 토양은 선택한 장치의 실측값만 표시한다. 배터리와 사진은 시연용이다.
+// 토양은 선택한 장치의 실측값만 표시한다. 예시 장치만 가상 값을 사용한다.
 (()=>{
   const $=id=>document.getElementById(id);
   if(!$('device-live'))return;
-  const SOIL_MS=60000,MAX_SOIL=30,MAX_SHOTS=20;
-  let rand=Math.random,timers=[],shots=[],battery=null,device='';
+  const SOIL_MS=60000,MAX_SOIL=30;
+  let rand=Math.random,battery=null;
   const pad=n=>String(n).padStart(2,'0');
   const clock=t=>`${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
   const fmt=(v,d=1)=>v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -49,7 +49,7 @@
   }
   async function loadSoil(reset=false){
     const id=$('device').value,seq=++epoch;
-    if(!id||$('admin-main').hidden)return showSoil([],'장치 선택 대기');
+    if(!id||id==='@demo'||$('admin-main').hidden)return showSoil([],'장치 선택 대기');
     if(reset)showSoil([],'조회 중');
     const active=()=>seq===epoch&&id===$('device').value&&!$('admin-main').hidden;
     try{
@@ -62,29 +62,61 @@
     }catch(e){if(active())showSoil([],'조회 실패 · 로그인 및 연결 확인');}
   }
 
-  // ── 동물 감지 기록: 사진 자체는 보여주지 않고 "찍혔다"는 사실과 장수만 기록한다 ──
-  let total=0,today=0;
-  function renderShots(fresh){
-    $('camera-total').innerHTML=`${total.toLocaleString('ko-KR')}<small>장</small>`;
-    $('camera-today').textContent=today+'장';
-    $('camera-last').textContent=shots[0]?clock(shots[0].t):'—';
-    $('camera-list').replaceChildren(...shots.map((s,i)=>{const li=document.createElement('li');if(i===0&&fresh)li.className='fresh';const a=document.createElement('span'),b=document.createElement('span');a.textContent=clock(s.t);b.textContent=`동물 감지 · 사진 ${s.n}장 촬영됨`;li.append(a,b);return li;}));
-  }
-  function addShot(t){const n=rand()<.8?1:2;total+=n;today+=n;shots.unshift({t,n});shots.length=Math.min(shots.length,MAX_SHOTS);}
-  function tickShot(){addShot(new Date());renderShots(true);schedule();}
-  function schedule(){timers.push(setTimeout(()=>{if(!document.hidden)tickShot();else schedule();},8000+rand()*12000));}
 
-  function start(){
-    timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];
-    device=$('device')?.value||'device';rand=seeded(device+new Date().toDateString());
-    const now=Date.now();
-    shots=[];total=80+Math.floor(rand()*120);today=0;for(let i=5;i>=0;i--)addShot(new Date(now-(i*37+5+rand()*20)*60000));
-    battery={pct:55+rand()*35,solar:0,time:new Date()};
-    tickBattery();loadSoil(true);renderShots(false);
-    timers.push(setInterval(()=>{if(!document.hidden)loadSoil();},SOIL_MS));
-    timers.push(setInterval(()=>{if(!document.hidden)tickBattery();},10000));
-    schedule();
+  const labels={bird:'새',cat:'고양이',dog:'개',horse:'말',sheep:'양',cow:'소',elephant:'코끼리',bear:'곰',zebra:'얼룩말',giraffe:'기린'};
+  function camera(rows,status){
+    const latest=new Map();
+    for(const row of rows)for(const [k,v] of Object.entries(row.counts)){
+      if(Object.hasOwn(labels,k)&&!latest.has(k))latest.set(k,{n:v,at:new Date(row.received_at)});
+    }
+    $('camera-status').textContent=status;
+    $('camera-total').textContent=latest.size?Array.from(latest.values()).reduce((a,x)=>a+x.n,0)+'회':'—';
+    $('camera-today').textContent=latest.size?latest.size+'종':'—';
+    $('camera-last').textContent=rows.length?clock(new Date(rows[0].received_at)):'—';
+    $('camera-list').replaceChildren(...Array.from(latest,([k,x])=>{
+      const item=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+      a.textContent=clock(x.at);item.title=x.at.toLocaleString('ko-KR');b.textContent=labels[k]+' · 누적 '+x.n+'회';
+      item.append(a,b);return item;
+    }));
   }
-  const ready=()=>{if(!$('admin-main')||$('admin-main').hidden){setTimeout(ready,500);return;}start();$('device').addEventListener('change',start);new MutationObserver(()=>loadSoil(true)).observe($('device'),{childList:true});if(location.hash==='#camera-log')$('camera-log').scrollIntoView({block:'start'});};
-  ready();
+  function resetBattery(){
+    for(const k of ['mode','pct','volt','solar','days','time'])$('battery-'+k).textContent='—';
+    $('battery-level').style.width='0%';
+    $('battery-gauge').setAttribute('aria-label','배터리 미수집');
+    $('battery-note').textContent='배터리 센서 데이터 미수집';
+  }
+  let generation=0;
+  async function update(reset=true){
+    const id=$('device').value,seq=++generation;
+    ++epoch;
+    if($('admin-main').hidden)return;
+    if(id==='@demo'){
+      $('live-badge').textContent='예시 장치 · 가상 데이터';
+      if(!reset)return;
+      rand=seeded('sample');battery={pct:78,solar:2,time:new Date()};renderBattery();
+      $('battery-note').textContent='예시 장치의 배터리 정보입니다.';
+      showSoil(Array.from({length:12},(_,i)=>({timestamp:Date.now()-i*3600000,soil_temperature:18+rand()*3,soil_moisture:26+rand()*4,soil_ec:380+rand()*80,soil_ph:6+rand()*.6})),'예시 측정값');
+      camera([{received_at:Date.now(),counts:{bird:12,cat:3,dog:1}}],'예시 기록');return;
+    }
+    resetBattery();
+    $('live-badge').textContent=id?'실측 · '+id:'장치 선택 대기';
+    if(reset){camera([],id?'조회 중':'장치 선택 대기');showSoil([],id?'조회 중':'장치 선택 대기');}
+    if(!id)return;
+    loadSoil(reset);
+    const valid=()=>seq===generation&&id===$('device').value&&!$('admin-main').hidden;
+    try{
+      const data=await WithUAuth.request('/api/admin-readings?wildlife=1&device='+encodeURIComponent(id));
+      if(!valid())return;
+      const rows=data.reports.filter(r=>r.device_id===id);
+      camera(rows,rows.length?'최근 '+new Date(rows[0].received_at).toLocaleString('ko-KR'):'수신 기록 없음');
+    }catch{if(valid())camera([],'조회 실패 · 연결 확인');}
+  }
+  $('device').addEventListener('change',()=>update());
+  const observe=new MutationObserver(()=>update());
+  observe.observe($('device'),{childList:true});
+  observe.observe($('admin-main'),{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update(false);});
+  setInterval(()=>{if(!document.hidden)update(false);},SOIL_MS);
+  update();
+  if(location.hash==='#camera-log')$('camera-log').scrollIntoView({block:'start'});
 })();

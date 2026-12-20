@@ -19,19 +19,32 @@ module.exports=async function handler(req,res){
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(r.id)||
      typeof r.timestamp!=='string'||!Number.isFinite(Date.parse(r.timestamp))||Date.parse(r.timestamp)>Date.now()+900000)
     return fail(400,'metadata');
-  const row={id:r.id,device_id:device,source:'hardware',timestamp:new Date(r.timestamp).toISOString()};
+  const animals=r.kind==='animals';
+  const table=animals?'wildlife_reports':'environment_readings';
+  const when=animals?'received_at':'timestamp';
+  const row={id:r.id,device_id:device,[when]:new Date(r.timestamp).toISOString()};
+  if(animals){
+    const labels='bird cat dog horse sheep cow elephant bear zebra giraffe'.split(' ');
+    if(!r.counts||typeof r.counts!=='object'||Array.isArray(r.counts)||!Object.keys(r.counts).length||
+      Object.entries(r.counts).some(([k,v])=>!labels.includes(k)||!Number.isSafeInteger(v)||v<0))
+      return fail(400,'counts');
+    row.counts=r.counts;
+  }else{
+  row.source='hardware';
   for(const [k,[lo,hi]] of Object.entries(ranges)){
     if(!Number.isFinite(r[k])||r[k]<lo||r[k]>hi)return fail(400,k);
     row[k]=r[k];
   }
+  }
   if(!/^https:\/\/bznnysiowulkxzhkcird\.supabase\.co\/?$/.test(process.env.SUPABASE_URL||''))return fail(503,'project');
   try{
-    try{await A.db('environment_readings','POST',row);}
+    try{await A.db(table,'POST',row);}
     catch(e){if(e.status!==409)throw e;}
-    const [saved]=await A.db('environment_readings','GET',undefined,{
+    const [saved]=await A.db(table,'GET',undefined,{
       id:'eq.'+row.id,device_id:'eq.'+device,select:Object.keys(row).join(','),limit:'1'
     });
-    if(!saved||Object.keys(row).some(k=>k==='timestamp'?Date.parse(saved[k])!==Date.parse(row[k]):saved[k]!==row[k]))
+    if(!saved||Object.keys(row).some(k=>k===when?Date.parse(saved[k])!==Date.parse(row[k]):
+      k==='counts'?!require('node:util').isDeepStrictEqual(saved.counts,row.counts):saved[k]!==row[k]))
       return fail(409,'readback');
     return res.status(200).json({id:row.id,verified:true});
   }catch(e){return fail(502,'database');}
