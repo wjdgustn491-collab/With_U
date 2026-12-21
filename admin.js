@@ -39,14 +39,68 @@ await loadDevices();if(isAdmin())await refreshAssignments();}
 let assignments={companies:[],devices:[]};
 function selectOption(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o;}
 const roleName=r=>r==='landowner'?'지주':'기업';
-async function refreshAssignments(){try{assignments=await WithUAuth.request('/api/company-devices');const previous=$('assignment-company').value,selected=$('assignment-device').value;$('assignment-company').replaceChildren(selectOption('','지주 또는 기업을 선택하세요'),...assignments.companies.map(c=>selectOption(c.id,'['+roleName(c.role)+'] '+c.name+' ('+c.username+')')));if(assignments.companies.some(c=>c.id===previous))$('assignment-company').value=previous;$('assignment-device').replaceChildren(...assignments.devices.map(d=>selectOption(d.id,d.id)));if(assignments.devices.some(d=>d.id===selected))$('assignment-device').value=selected;const nameOf=id=>assignments.companies.find(c=>c.id===id)?.name;$('assignment-list').replaceChildren(...assignments.devices.map(d=>{const p=document.createElement('p');p.textContent=`${d.id} → 지주: ${nameOf(d.landowner_id)||'없음'} · 기업: ${nameOf(d.company_id)||'없음'}`;return p;}));const count=r=>assignments.companies.filter(c=>c.role===r).length;$('assignment-status').textContent=`가입 지주 ${count('landowner')}명 · 가입 기업 ${count('company')}개 · 등록 장치 ${assignments.devices.length}개`;}catch(e){note(e.message,true);}}
-async function assignDevice(method){const company=$('assignment-company').value,device=$('assignment-device').value;if(!company||!device){note('회원과 장치를 선택하세요.',true);return;}try{await WithUAuth.request('/api/company-devices',method,{company,device});await refreshAssignments();await loadDevices();note(method==='PUT'?'선택 회원에 장치를 연결했습니다.':'선택 회원의 장치 연결을 해제했습니다.');}catch(e){note(e.message,true);}}
+const member=$('assignment-company'),site=$('assignment-site'),partner=$('assignment-partner'),unit=$('assignment-device');
+const account=id=>assignments.companies.find(c=>c.id===id);
+const selectedUnit=()=>assignments.devices.find(d=>d.id===unit.value);
+function checkSelection(){
+ const c=account(member.value),d=selectedUnit();
+ $('assign-device').disabled=!(c&&site.value&&d);
+ $('unassign-device').disabled=!(c&&d&&d[c.role+'_id']===c.id);
+}
+function updateChoices(){
+ const c=account(member.value),land=c?.role==='landowner',d=selectedUnit();
+ $('site-title').textContent=c?.role==='company'?'사업장·보고 경계':'녹지 위치';
+ site.replaceChildren(selectOption('','위치를 선택하세요'),...(c?.sites||[]).map(x=>selectOption(x,x)));
+ site.disabled=!c;
+ if(c&&d?.[c.role+'_id']===c.id)site.value=d[c.role+'_site']||'';
+ partner.replaceChildren(selectOption('',land?'추가 연결 안 함':'지주 선택 시 설정 가능'),
+   ...assignments.companies.filter(a=>a.role==='company').map(a=>selectOption(a.id,a.name+' ('+a.username+')')));
+ if(land&&d?.company_id)partner.value=d.company_id;
+ partner.disabled=!land||!!d?.company_id;
+ checkSelection();
+}
+member.onchange=updateChoices;
+unit.onchange=()=>{
+ const chosen=site.value,company=partner.value,wasLocked=partner.disabled;
+ updateChoices();
+ if(!site.value)site.value=chosen;
+ if(!wasLocked&&!partner.disabled)partner.value=company;
+ checkSelection();
+};
+site.onchange=checkSelection;
+async function refreshAssignments(){
+ try{
+  assignments=await WithUAuth.request('/api/company-devices');
+  const previous=member.value,selected=unit.value;
+  member.replaceChildren(selectOption('','회원을 선택하세요'),...assignments.companies.map(c=>selectOption(c.id,'['+roleName(c.role)+'] '+c.name+' ('+c.username+')')));
+  if(account(previous))member.value=previous;
+  unit.replaceChildren(selectOption('','등록 장치를 선택하세요'),...assignments.devices.map(d=>selectOption(d.id,d.id)));
+  if(assignments.devices.some(d=>d.id===selected))unit.value=selected;
+  updateChoices();
+  $('assignment-list').replaceChildren(...assignments.devices.map(d=>{
+   const p=document.createElement('p');
+   const info=r=>[account(d[r+'_id'])?.name||'없음',d[r+'_site']].filter(Boolean).join(' · ');
+   p.textContent=d.id+' → 지주: '+info('landowner')+' / 기업: '+info('company');return p;
+  }));
+  $('assignment-status').textContent='가입 회원 '+assignments.companies.length+'명 · 등록 장치 '+assignments.devices.length+'개';
+ }catch(e){note(e.message,true);}
+}
+async function assignDevice(method){
+ const company=member.value,device=unit.value;
+ if(!company||!device||(method==='PUT'&&!site.value))return note('회원, 위치, 장치를 선택하세요.',true);
+ $('assign-device').disabled=$('unassign-device').disabled=true;
+ try{
+  await WithUAuth.request('/api/company-devices',method,{company,device,site:site.value,partner:partner.disabled?'':partner.value});
+  await refreshAssignments();await loadDevices();
+  note(method==='PUT'?'선택한 위치에 장치를 연결했습니다.':'선택 회원의 장치 연결을 해제했습니다.');
+ }catch(e){note(e.message,true);}finally{checkSelection();}
+}
 async function publishSurvey(){if($("device").value===demoDevice)return note("예시 장치에는 등록할 수 없습니다.",true);const admin=isAdmin(),company=admin?$('assignment-company').value:WithUAuth.user?.company_id,device=$('device').value;if(!company){note('현장 조사를 등록할 회원을 위 장치 연결 영역에서 선택하세요.',true);return;}if(!device){note('연결된 장치가 없습니다.',true);return;}if(admin&&!assignments.devices.some(d=>d.id===device&&(d.company_id===company||d.landowner_id===company))){note('선택 회원에 연결된 현재 장치의 조사만 등록할 수 있습니다.',true);return;}try{const survey=BusinessEngine.survey(snapshot()),data=await WithUAuth.request('/api/company-workspace?company='+company);const w=data.document;w.surveys=[...w.surveys.filter(s=>!(s.device===survey.device&&s.dates.join()===survey.dates.join())),survey];await WithUAuth.request('/api/company-workspace?company='+company,'PUT',{document:w,baseRevision:data.revision});note(admin?'실제 현장 조사 자료를 선택 회원의 서버 자료에 등록했습니다.':'실제 현장 조사 자료를 내 계정 서버 자료에 등록했습니다.');}catch(e){note(e.message,true);}}
 $('refresh-assignments').onclick=refreshAssignments;$('assign-device').onclick=()=>assignDevice('PUT');$('unassign-device').onclick=()=>assignDevice('DELETE');$('publish-survey').onclick=publishSurvey;
-$('admin-logout').onclick=async()=>{try{await WithUAuth.logout();location.replace('index.html');}catch(e){note(e.message,true);}};
+$('admin-logout').onclick=async()=>{try{await WithUAuth.logout();location.replace('https://with-u-steel.vercel.app/index.html');}catch(e){note(e.message,true);}};
 function isAdmin(){return WithUAuth.user?.role==='admin';}
 function canUse(user){return ['admin','company','landowner'].includes(user?.role);}
-function applyRole(user){const admin=user?.role==='admin';$('assignment-panel').hidden=!admin;$('header-account').textContent=admin?'운영자':user?.role==='landowner'?'지주 계정':'기업 계정';$('field-scope').textContent=admin?'운영자 화면: 모든 장치를 지주·기업에 연결하고 위치, 녹지 경계, 토양 센서와 수목 조사를 관리합니다.':'내 계정에 연결된 장치의 위치, 녹지 경계, 토양 센서와 수목 조사를 관리합니다. 장치 연결은 운영자가 합니다.';$('publish-survey').textContent=admin?'선택 회원에 현장 조사 등록':'내 계정에 현장 조사 등록';$('publish-help').textContent=admin?'장치 연결 영역에서 선택한 회원(지주·기업)에 현재 장치의 실제 현장 조사를 등록합니다. 해당 회원에 연결된 장치만 등록할 수 있습니다.':'현재 장치의 실제 현장 조사를 내 계정 서버 자료에 등록합니다. 내 계정에 연결된 장치만 등록할 수 있습니다.';}
+function applyRole(user){const admin=user?.role==='admin';$('assignment-panel').hidden=!admin;$('header-account').textContent=admin?'운영자':user?.role==='landowner'?'지주 계정':'기업 계정';$('field-nav').hidden=!admin;$('field-scope').hidden=admin;$('field-scope').textContent=admin?'':'내 계정에 연결된 장치의 위치, 녹지 경계, 토양 센서와 수목 조사를 관리합니다. 장치 연결은 운영자가 합니다.';$('publish-survey').textContent=admin?'선택 회원에 현장 조사 등록':'내 계정에 현장 조사 등록';$('publish-help').textContent=admin?'장치 연결 영역에서 선택한 회원(지주·기업)에 현재 장치의 실제 현장 조사를 등록합니다. 해당 회원에 연결된 장치만 등록할 수 있습니다.':'현재 장치의 실제 현장 조사를 내 계정 서버 자료에 등록합니다. 내 계정에 연결된 장치만 등록할 수 있습니다.';}
 let booted=false;
 (async()=>{try{const {user}=await WithUAuth.check();if(!canUse(user)){$('admin-access-message').textContent='지주·기업 또는 운영자 계정으로 로그인한 후 이용할 수 있습니다.';return;}applyRole(user);$('header-account').hidden=false;$('admin-access').hidden=true;$('admin-main').hidden=false;booted=true;await bootAdmin();}catch(e){$('admin-access-message').textContent=e.message;}})();
 window.addEventListener('withu-auth',()=>{if(canUse(WithUAuth.user)&&!booted){location.reload();return;}if(!canUse(WithUAuth.user)){$('header-account').hidden=true;$('admin-main').hidden=true;$('admin-access').hidden=false;records=[];sensorCards();}});

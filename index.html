@@ -30,7 +30,7 @@
   <script src="business-engine.js" defer></script>
   <script src="auth-client.js" defer></script>
   <script src="workspace.js" defer></script>
-  <script src="landowner.js" defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script><script src="landowner.js" defer></script>
 <style>.top-nav .admin-nav{font-size:14px;font-weight:700;padding:12px 8px;white-space:nowrap;color:#176b70}.top-nav .admin-nav:hover{text-decoration:underline}@media(max-width:820px){.top-nav .admin-nav{min-height:48px;padding:15px 3px}}</style></head>
 <body>
   <header class="site-header" id="site-header">
@@ -44,7 +44,7 @@
       <button type="button" data-page="data" data-role="company" onclick="navigate('data')">기업 데이터 입력</button>
       <button type="button" data-page="reports" data-role="company" onclick="navigate('reports')">탄소경영 보고서</button>
     
-    <a class="admin-nav" href="admin.html" data-role="member">현장 관리</a>
+    <a class="admin-nav" href="admin.html" data-role="company">현장 관리</a>
     <button type="button" id="account-logout" hidden>로그아웃</button></nav>
     <button class="header-cta login-cta" type="button" id="account-login">로그인</button>
     <button class="header-cta" type="button" id="report-export" onclick="openReportExport()" hidden>보고서 내보내기 ↗</button>
@@ -65,7 +65,7 @@
         <div class="section-head"><div><span class="eyebrow">WHO USES FOREST-IN</span><h2 id="roles-title">기업과 지주, 함께 쓰는 공간</h2><p>같은 장치로 연결된 기업과 지주가 각자 필요한 화면을 봅니다.</p></div></div>
         <div class="role-cards">
           <article class="role-card company"><span class="role-tag">기업</span><h3>탄소 자료를 모으고 보고서로</h3><ul><li>배출량·크레딧 기록 관리</li><li>연계 녹지의 흡수 추정과 현장 기록 확인</li><li>질문에 답하면 탄소경영 보고서 자동 작성</li></ul></article>
-          <article class="role-card landowner"><span class="role-tag">지주</span><h3>내 녹지를 기록하고 기업과 연결</h3><ul><li>토양 상태와 동물 감지 기록 확인</li><li>내 녹지와 연결된 기업 확인</li><li>현장 관리에서 장치 위치·수목 조사 등록</li></ul></article>
+          <article class="role-card landowner"><span class="role-tag">지주</span><h3>내 녹지를 기록하고 기업과 연결</h3><ul><li>토양 상태와 동물 감지 기록 확인</li><li>등록된 녹지별 장치 선택</li><li>지도에서 장치 위치 확인</li></ul></article>
         </div>
       </section>
       <section class="landing-overview" aria-labelledby="platform-title">
@@ -100,14 +100,15 @@
     </section>
 
     <section class="page" id="landowner" aria-labelledby="landowner-title" hidden>
-      <div class="intro"><div><span class="eyebrow">MY GREEN SPACE</span><h1 id="landowner-title">내 녹지 현황</h1><p>내 녹지에 설치된 장치의 토양 상태와 생태 기록, 그리고 함께하는 기업을 확인합니다.</p></div><span class="asof" id="land-status">불러오는 중</span></div>
-      <section class="business-panel land-bar" aria-label="장치와 연결 기업 선택">
+      <div class="intro"><div><span class="eyebrow">MY GREEN SPACE</span><h1 id="landowner-title">내 녹지 현황</h1></div><span class="asof" id="land-status">불러오는 중</span></div>
+      <section class="business-panel land-bar" aria-label="녹지 장치와 위치">
         <label>내 녹지 장치<select id="land-device"></select></label>
-        <label>연결된 기업<select id="land-company"></select></label>
-        <div class="land-actions"><a class="land-link" href="admin.html">현장 관리 열기 →</a><button type="button" id="land-refresh">다시 불러오기</button></div>
+        <label>녹지 위치<output id="land-site" aria-live="polite">—</output></label>
+        <div class="land-actions"><button type="button" id="land-refresh">다시 불러오기</button></div>
       </section>
+      <section class="business-panel"><h2>장치 위치</h2><p id="land-map-status" role="status"></p><div id="land-map" hidden aria-label="선택한 장치의 위성 지도"></div></section>
       <section class="business-panel"><h2>토양 상태</h2><p id="land-sensor-status">조회 전</p><div id="land-sensors" class="sensor-summary"></div></section>
-      <section class="business-panel land-bio"><h2>생물다양성 기록</h2><p>장치 카메라가 동물을 감지하면 사진을 찍고 촬영 기록이 남습니다. 촬영 횟수와 실시간 기록은 <a href="admin.html#camera-log">현장 관리 → 동물 감지 기록</a>에서 볼 수 있습니다. 멸종위기종이 찍혀도 정확한 위치는 공개하지 않습니다.</p></section>
+      <section class="business-panel land-bio"><h2>생물다양성 기록</h2><p id="land-wild-status" role="status"></p><div id="land-wild" class="sensor-summary"></div></section>
     </section>
     <section class="page" id="credits" aria-labelledby="credits-title" hidden>
       <div class="intro"><div><span class="eyebrow">CARBON CREDITS</span><h1 id="credits-title">탄소 크레딧</h1><p>보유·소각·이전 수량과 등록부 기록을 확인합니다. 크레딧은 배출량과 상계하지 않고 따로 관리합니다.</p></div><span class="asof" id="credit-period"></span></div>

@@ -18,6 +18,11 @@ module.exports=async(req,res)=>{
   const username=typeof b.username==='string'?b.username.trim().toLowerCase():'';
   if(!/^[a-z0-9][a-z0-9_.-]{2,49}$/.test(username)||typeof b.password!=='string'||Buffer.byteLength(b.password)>72||!b.password.length)throw A.fail(400,'아이디는 영문·숫자 3~50자, 비밀번호는 72바이트 이내로 입력하세요.');
   if(b.action==='signup'&&(username==='admin'||b.password.length<8||typeof b.name!=='string'||!b.name.trim()||b.name.length>120||typeof b.boundary!=='string'||!b.boundary.trim()||b.boundary.length>500))throw A.fail(400,'이름·위치(경계)와 8자 이상의 비밀번호를 입력하세요. admin은 등록할 수 없습니다.');
+  if(b.action==='signup'){
+   const sites=b.boundary.split(/\r?\n/).map(s=>s.trim());
+   if(sites.some(s=>!s)||new Set(sites).size!==sites.length)throw A.fail(400,'위치를 빈칸이나 중복 없이 입력하세요.');
+   b.boundary=sites.join('\n');
+  }
   if(b.action==='signup'&&!['company','landowner'].includes(b.role??'company'))throw A.fail(400,'계정 종류를 확인하세요.');
   if(b.action==='signup'&&b.agree!==true&&b.agree!=='on')throw A.fail(400,'개인정보 처리방침에 동의해야 가입할 수 있습니다.');
   const token=crypto.randomBytes(32).toString('hex'),ip=String(req.headers['x-forwarded-for']||'unknown').split(',')[0].trim();

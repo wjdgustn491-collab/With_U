@@ -70,3 +70,13 @@ button:disabled{cursor:default;opacity:.5;transform:none}.mode-banner{margin:0;p
 .data-pair .business-table th{white-space:nowrap}.data-pair .business-table td:last-child{white-space:nowrap;width:1%}.data-pair .business-table td:last-child>div{flex-direction:row}.data-pair .business-table .row-action{white-space:nowrap;margin:0}
 .data-pair .business-table td{word-break:keep-all;overflow-wrap:anywhere}
 .data-pair .business-table td{overflow-wrap:normal}.data-pair #emission-records td:nth-child(3){min-width:92px}.data-pair #credit-records td:nth-child(3){min-width:120px}
+
+.account-dialog{max-height:90dvh;overflow:auto}
+#extra-sites:empty{display:none}
+#extra-sites>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin-bottom:8px}
+#extra-sites button,#add-site{background:#edf6f2;color:#17615a;border:1px solid #c3dad2;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+#add-site{width:100%;font-weight:650}
+#land-site{display:block;min-height:46px;padding:12px 14px;border-radius:10px;background:#eff6f3;overflow-wrap:anywhere}
+#land-map{height:clamp(245px,36vh,410px);border-radius:14px;isolation:isolate;margin-top:14px}
+#land-map[hidden]{display:none}
+#land-wild:empty{display:none}
